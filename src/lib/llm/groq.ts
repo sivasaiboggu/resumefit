@@ -47,8 +47,7 @@ export class GroqProvider implements LlmProvider {
       signal: AbortSignal.timeout(90_000),
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      throw new LlmError(`Groq request failed (${res.status}): ${body.slice(0, 200)}`, "groq", res.status);
+      throw new LlmError(`Groq request failed (${res.status})`, "groq", res.status);
     }
     const data = (await res.json()) as {
       choices?: Array<{ message?: { content?: string | null } }>;

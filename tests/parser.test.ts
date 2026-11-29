@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
+import { Document, Packer, Paragraph } from "docx";
+import { chromium } from "playwright";
 import path from "node:path";
 import { parseResumeText } from "../src/lib/parse/parseResume";
 import { extractTextFromPdf, extractTextFromDocx } from "../src/lib/parse/extractText";
 
-const A2_PDF =
-  "/home/hatch/workspace/goals/ai-agent-job-search-founder-cold-mails-and-applications/files/sivasai-boggu-ats-resume-elip/Sivasai_Boggu_Resume_Elip_A2.pdf";
+const text = fs.readFileSync(path.join(__dirname, "fixtures/sample-resume.txt"), "utf-8");
 
 describe("parseResumeText (synthetic fixture)", () => {
-  const text = fs.readFileSync(path.join(__dirname, "fixtures/sample-resume.txt"), "utf-8");
   const resume = parseResumeText(text);
 
   it("finds the name and contact details", () => {
@@ -51,43 +51,31 @@ describe("parseResumeText (synthetic fixture)", () => {
   });
 });
 
-describe("parseResumeText (Siva's real A2 PDF)", () => {
-  it("finds his name, 3 projects, and Whispry Aug 2026", async () => {
-    const buf = fs.readFileSync(A2_PDF);
-    const { text } = await extractTextFromPdf(buf);
-    const resume = parseResumeText(text);
+describe("resume document extraction", () => {
+  it("parses text extracted from a PDF", async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.setContent("<pre style='white-space: pre-wrap; font: 12px Arial, sans-serif'></pre>");
+      await page.locator("pre").evaluate((element, content) => { element.textContent = content; }, text);
+      const extracted = await extractTextFromPdf(await page.pdf());
+      const resume = parseResumeText(extracted.text);
+      expect(resume.basics.name).toBe("PRIYA NAIR");
+      expect(resume.experience[0].startDate).toBe("Jun 2026");
+      expect(resume.projects.map((project) => project.name)).toEqual(["CampusBot", "Portfolio Site"]);
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
 
-    expect(resume.basics.name).toBe("SIVASAI BOGGU");
-    expect(resume.basics.email).toBe("sivasaiboggu@gmail.com");
-    expect(resume.projects.map((p) => p.name)).toEqual([
-      "AI SDR / Lead Research Agent",
-      "AuditMind",
-      "HireMind AI",
-    ]);
-    const whispry = resume.experience.find((e) => e.company === "Whispry");
-    expect(whispry).toBeDefined();
-    expect(whispry?.startDate).toBe("Aug 2026");
-    expect(whispry?.endDate).toBe("Present");
-    expect(resume.experience.map((e) => e.company)).toEqual(["Whispry", "NULLCLASS", "CORIZO"]);
-    expect(resume.education[0].institution).toMatch(/Indian Institute of Information Technology Kottayam/);
-    expect(resume.education[0].score).toMatch(/7\.73/);
+  it("parses text extracted from a DOCX", async () => {
+    const document = new Document({
+      sections: [{ children: text.split("\n").map((line) => new Paragraph(line)) }],
+    });
+    const extracted = await extractTextFromDocx(await Packer.toBuffer(document));
+    const resume = parseResumeText(extracted.text);
+    expect(resume.basics.name).toBe("PRIYA NAIR");
+    expect(resume.education[0].institution).toContain("National Institute of Technology");
     expect(resume.skills).toContain("Python");
-    expect(resume.skills).toContain("LangGraph");
-    // The LangGraph agent bullet belongs to the AI SDR project.
-    const sdr = resume.projects[0];
-    expect(sdr.highlights.some((h) => h.includes("LangGraph agent"))).toBe(true);
-    // The contract-intelligence bullet belongs to AuditMind.
-    const audit = resume.projects[1];
-    expect(audit.highlights.some((h) => h.includes("contract-intelligence"))).toBe(true);
-  }, 60_000);
-
-  it("extracts text from the real DOCX too", async () => {
-    const docxPath =
-      "/home/hatch/workspace/goals/ai-agent-job-search-founder-cold-mails-and-applications/files/sivasai-boggu-ats-resume-elip/sivasai-boggu-ats-resume-elip.docx";
-    const buf = fs.readFileSync(docxPath);
-    const { text } = await extractTextFromDocx(buf);
-    expect(text).toMatch(/Sivasai Boggu/i);
-    const resume = parseResumeText(text);
-    expect(resume.basics.name).toMatch(/Sivasai Boggu/i);
-  }, 60_000);
+  });
 });

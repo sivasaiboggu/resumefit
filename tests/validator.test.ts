@@ -172,3 +172,19 @@ describe("applyDecisions", () => {
     expect(RESUME.experience[0].highlights[0]).toContain("Worked on");
   });
 });
+
+it("does not let a rewrite borrow a metric or date from another entry", () => {
+  const original = RESUME.experience[0].highlights[0];
+  const change: Change = {
+    id: "borrowed-facts",
+    section: "experience",
+    sourceKey: "experience:0:highlight:0",
+    original,
+    revised: `${original} Served 500 students since Jun 2026.`,
+    reason: "test",
+  };
+  expect(validateChange(change, RESUME)).toEqual(expect.arrayContaining([
+    expect.stringContaining("500"),
+    expect.stringContaining("jun 2026"),
+  ]));
+});

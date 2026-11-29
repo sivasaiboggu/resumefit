@@ -32,18 +32,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Nothing to apply yet. Rewrite first." }, { status: 400 });
   }
   const confirmed = confirmedSkills ?? session.confirmedSkills ?? [];
-  const edited = decisions
-    .filter((d) => d.decision === "accept" && d.editedText)
-    .map((d) => {
-      const change = session.rewrite?.changes.find((c) => c.id === d.changeId);
-      return change ? { ...change, revised: d.editedText as string } : null;
-    })
-    .filter((c): c is NonNullable<typeof c> => c !== null);
-  const validation = validateChanges(edited, session.resume, confirmed);
+  const byId = new Map(decisions.map((decision) => [decision.changeId, decision]));
+  const accepted = session.rewrite.changes.flatMap((change) => {
+    const decision = byId.get(change.id);
+    if (decision?.decision !== "accept") return [];
+    return [{ ...change, revised: decision.editedText?.trim() || change.revised }];
+  });
+  const validation = validateChanges(accepted, session.resume, confirmed);
   if (validation.failed.length > 0) {
     return NextResponse.json(
       {
-        error: "One of your edits adds something not in the source resume.",
+        error: "An accepted change did not pass validation.",
         violations: validation.failed.flatMap((f) => f.violations),
       },
       { status: 422 },

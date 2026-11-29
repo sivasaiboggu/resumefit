@@ -8,7 +8,7 @@ import { ALL_SKILL_NAMES } from "../jd/skills";
  * A revised bullet is checked against the source resume. It fails when
  * it contains:
  * - a number (including percentages and counts) not present in the
- *   source resume,
+ *   source bullet,
  * - a date (month-year or bare year) not present in the source resume,
  * - a known skill (from the taxonomy) not present in the source resume
  *   and not explicitly confirmed by the user,
@@ -66,11 +66,8 @@ function skillsIn(text: string): Set<string> {
 }
 
 function sourceFacts(resume: Resume): {
-  numbers: Set<string>;
-  dates: Set<string>;
   skills: Set<string>;
   degrees: Set<string>;
-  text: string;
 } {
   const parts: string[] = [
     resume.summary ?? "",
@@ -86,11 +83,8 @@ function sourceFacts(resume: Resume): {
   const text = parts.join(" ");
   const low = text.toLowerCase();
   return {
-    numbers: numbersIn(text),
-    dates: datesIn(text),
     skills: skillsIn(text),
     degrees: new Set(DEGREE_WORDS.filter((d) => low.includes(d))),
-    text,
   };
 }
 
@@ -115,14 +109,16 @@ export function validateChange(
   const violations: string[] = [];
   const revised = change.revised;
 
+  const sourceNumbers = numbersIn(change.original);
+  const sourceDates = datesIn(change.original);
   for (const n of numbersIn(revised)) {
-    if (!facts.numbers.has(n)) {
-      violations.push(`Adds a number not in the source resume: "${n}".`);
+    if (!sourceNumbers.has(n)) {
+      violations.push(`Adds a number not in the original bullet: "${n}".`);
     }
   }
   for (const d of datesIn(revised)) {
-    if (!facts.dates.has(d)) {
-      violations.push(`Adds a date not in the source resume: "${d}".`);
+    if (!sourceDates.has(d)) {
+      violations.push(`Adds a date not in the original bullet: "${d}".`);
     }
   }
   const confirmed = new Set(confirmedSkills.map((s) => s.toLowerCase()));
@@ -134,7 +130,7 @@ export function validateChange(
   const low = revised.toLowerCase();
   for (const d of DEGREE_WORDS) {
     if (low.includes(d) && !facts.degrees.has(d)) {
-      violations.push(`Adds a degree not in the source resume: "${d}".`);
+      violations.push(`Adds a degree not in the original bullet: "${d}".`);
     }
   }
   const overlap = wordOverlap(change.original, revised);

@@ -77,6 +77,11 @@ export function resumeToHtml(resume: Resume): string {
   li { margin-bottom: 1pt; }
   .courses { font-size: 9pt; color: #333; }
   .skills-line { margin-bottom: 3pt; }
+  @media screen and (max-width: 480px) {
+    body { padding: 16pt; overflow-wrap: anywhere; }
+    .entry-head, .entry-sub { display: block; }
+    .entry-date, .entry-loc { display: block; white-space: normal; }
+  }
 </style>
 </head>
 <body>

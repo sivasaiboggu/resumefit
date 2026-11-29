@@ -7,7 +7,7 @@
  * glass, no decorative symbols.
  */
 @theme {
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #171717;
   --color-accent: #166534;
   --color-accent-soft: #f0fdf4;
@@ -38,5 +38,212 @@ input:focus {
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+.workspace {
+  overflow-wrap: anywhere;
+}
+
+.brand-mark,
+.upload-mark {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--color-accent);
+  color: white;
+  width: 32px;
+  height: 32px;
+}
+
+.progress {
+  margin-top: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.progress ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.progress button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.progress button[aria-current="step"] {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.step-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  font-size: 0.6875rem;
+}
+
+[aria-current="step"] .step-dot {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+}
+
+.landing {
+  display: grid;
+  align-items: center;
+  gap: 32px;
+  padding-block: clamp(40px, 9vw, 104px);
+}
+
+.landing h1 {
+  font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+  font-weight: 650;
+  letter-spacing: -0.068em;
+  line-height: 1.02;
+}
+
+.landing-copy > p {
+  max-width: 37ch;
+  margin-top: 20px;
+  color: #525252;
+  line-height: 1.65;
+}
+
+.landing-flow {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+  font-size: 0.875rem;
+  color: #404040;
+}
+
+.landing-flow li,
+.privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.landing-flow svg,
+.privacy-note svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.upload-panel {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.upload-panel h2 {
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.upload-panel > p {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: #525252;
+}
+
+.dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-block: 20px;
+  padding: 28px 12px;
+  border: 1px dashed #a3a3a3;
+  border-radius: 12px;
+  background: #fafafa;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.dropzone:focus-within {
+  border-color: var(--color-accent);
+}
+
+.upload-mark {
+  width: 44px;
+  height: 44px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding-inline: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.primary-button {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: white;
+}
+
+button:enabled, summary, a {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+}
+
+:where(button, a, summary):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.stage h1:focus {
+  outline: none;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.diff-columns > div {
+  min-width: 0;
+  border-radius: 8px;
+  padding: 12px;
+  background: #f5f5f5;
+}
+
+.diff-columns > div:last-child {
+  background: var(--color-accent-soft);
+}
+
+@media (min-width: 820px) {
+  .landing {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(32px, 7vw, 88px);
   }
 }
