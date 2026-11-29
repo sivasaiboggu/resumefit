@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/*
+ * ResumeFit design tokens. Linear / Vercel / Raycast reference:
+ * white page, near-black ink, one restrained accent (deep green),
+ * generous spacing, tabular numbers for scores. No gradients, no
+ * glass, no decorative symbols.
+ */
+@theme {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #171717;
+  --color-accent: #166534;
+  --color-accent-soft: #f0fdf4;
+  --color-line: #e5e5e5;
+  --color-muted: #737373;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: #bbf7d0;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+textarea:focus,
+input:focus {
+  outline: 2px solid #166534;
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
