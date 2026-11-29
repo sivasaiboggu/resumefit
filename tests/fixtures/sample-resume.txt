@@ -1,0 +1,57 @@
+PRIYA NAIR
+
+Software Engineer | Python Backends
+
+Bengaluru, Karnataka
+priya.nair@example.com | +91 9876543210 | linkedin.com/in/priya-nair | github.com/priyanaair
+
+Professional Summary
+
+Final-year BTech CS student at NIT Trichy (CGPA 8.4). Built a RAG chatbot for
+college admissions using Python and FastAPI. Interned at a fintech startup
+building REST APIs.
+
+Education
+
+National Institute of Technology Tiruchirappalli
+2023 – 2027
+Bachelor of Technology in Computer Science
+CGPA: 8.4
+Relevant Coursework: Data Structures, Algorithms, Database Management, Machine Learning
+
+Experience
+
+FinEdge
+Jun 2026 – Present
+Software Developer Intern
+Bengaluru, India
+
+Projects
+
+CampusBot
+| Python, FastAPI, RAG, Gemini
+GitHub
+
+Portfolio Site
+| TypeScript, React, Next.js
+GitHub
+
+Technical Skills
+
+Languages: Python, TypeScript, JavaScript, SQL
+Python Backends & APIs: FastAPI, Node.js, REST APIs
+Data & AI: PostgreSQL, PyTorch, LangChain, RAG, Gemini
+Cloud & Tools: AWS, Docker, Git
+
+Achievements & Certifications
+
+•
+Built a RAG chatbot
+that answers admission questions from college documents, with a FastAPI backend and
+a React frontend; 500 students used it during admissions week.
+•
+Worked on the payments API
+at FinEdge, adding refund endpoints and tests; 120 passing tests.
+•
+Scored 99.1 percentile in JEE Mains
+(Top 0.9% among 1M+ candidates nationwide).
