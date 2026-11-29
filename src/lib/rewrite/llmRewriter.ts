@@ -41,17 +41,19 @@ function toChanges(
 ): Change[] {
   const byKey = new Map(listBullets(resume).map((b) => [b.key, b]));
   const out: Change[] = [];
-  let n = 0;
+  const seen = new Set<string>();
   for (const p of proposals) {
     const original = byKey.get(p.sourceKey);
     if (!original) continue; // Unknown source key: ignore, never invent.
-    if (p.revised.trim() === original.text.trim()) continue;
+    const revised = p.revised.trim();
+    if (!revised || revised === original.text.trim() || seen.has(p.sourceKey)) continue;
+    seen.add(p.sourceKey);
     out.push({
-      id: `change-${n++}`,
+      id: `change-${out.length}`,
       section: original.section,
       sourceKey: p.sourceKey,
       original: original.text,
-      revised: p.revised.trim(),
+      revised,
       reason: p.reason ?? "Reworded for this job description.",
     });
   }

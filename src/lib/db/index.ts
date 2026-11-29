@@ -7,8 +7,7 @@ import * as schema from "./schema";
 /**
  * Database client. Local dev uses a SQLite file at data/resumefit.db
  * (libsql driver), so the app runs today with no hosted database.
- * Production sets DATABASE_URL and uses Postgres via schema.pg.ts;
- * the dev path is chosen only when DATABASE_URL is absent.
+ * The Postgres schema is kept separately and has no runtime client.
  */
 
 const dataDir = path.join(process.cwd(), "data");
@@ -22,7 +21,6 @@ let migrated = false;
 /** Create the dev tables if they do not exist yet. Safe to call often. */
 export async function ensureDb(): Promise<void> {
   if (migrated) return;
-  migrated = true;
   await client.execute(`
     CREATE TABLE IF NOT EXISTS tailor_jobs (
       id TEXT PRIMARY KEY,
@@ -34,4 +32,5 @@ export async function ensureDb(): Promise<void> {
       engine TEXT
     )
   `);
+  migrated = true;
 }

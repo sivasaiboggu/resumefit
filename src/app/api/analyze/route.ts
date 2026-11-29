@@ -22,6 +22,8 @@ export async function POST(req: Request) {
 
   const jd = analyzeJd(body.jdText);
   const score = scoreResume(session.resume, jd);
+  delete session.rewrite;
+  delete session.finalResume;
   session.jdText = body.jdText;
   session.jd = jd;
   session.score = score;

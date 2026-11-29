@@ -43,6 +43,7 @@ export function saveSession(session: Session): void {
 }
 
 export function loadSession(id: string): Session | null {
+  if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return null;
   const p = sessionPath(id);
   if (!fs.existsSync(p)) return null;
   try {

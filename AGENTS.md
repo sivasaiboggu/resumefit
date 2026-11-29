@@ -58,7 +58,13 @@ WORKFLOW
 Before coding each milestone, write a short plan listing files and decisions. Ask me only if blocked. Prefer boring, proven solutions. Explain trade-offs in the README's "Decisions" section. Final deliverable: running app, seed data, test suite green, deploy instructions.
 ```
 
-## Stack (one language, fewer moving parts)
+## Current UI polish
+
+This branch uses GSAP for step, list, and score transitions and respects
+the operating system's reduced-motion preference. See the README for
+runtime behavior and the remaining gap between v1 and this original brief.
+
+## Stack (original project brief)
 
 - Frontend: Next.js (App Router), TypeScript strict, Tailwind, shadcn/ui, Motion (Framer Motion), React Hook Form + Zod, TanStack Query
 - Backend: Next.js route handlers + a worker, Postgres (Drizzle ORM), Redis + BullMQ for jobs, S3/R2 for files

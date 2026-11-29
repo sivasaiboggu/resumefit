@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { extractResumeText } from "@/lib/parse/extractText";
+import { extractResumeText, MAX_FILE_BYTES } from "@/lib/parse/extractText";
 import { parseResumeTextWithLlm } from "@/lib/parse/parseResume";
 import { providerFromEnv } from "@/lib/llm/groq";
 import { newSessionId, saveSession, type Session } from "@/lib/store";
@@ -10,10 +10,16 @@ export const dynamic = "force-dynamic";
 
 /** POST /api/upload — multipart form with a `file` field (PDF or DOCX). */
 export async function POST(req: Request) {
-  const form = await req.formData();
+  const form = await req.formData().catch(() => null);
+  if (!form) {
+    return NextResponse.json({ error: "Upload a PDF or DOCX as multipart form data." }, { status: 400 });
+  }
   const file = form.get("file");
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "No file uploaded. Attach a PDF or DOCX resume." }, { status: 400 });
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return NextResponse.json({ error: "File is too large. Maximum size is 5 MB." }, { status: 413 });
   }
   try {
     const buf = Buffer.from(await file.arrayBuffer());
