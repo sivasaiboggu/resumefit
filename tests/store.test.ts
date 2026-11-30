@@ -14,3 +14,13 @@ it("returns early for malformed IDs and looks up generated IDs", () => {
     exists.mockRestore();
   }
 });
+
+it("does not look up an ID with the wrong UUID version", () => {
+  const exists = vi.spyOn(fs, "existsSync").mockReturnValue(false);
+  try {
+    expect(loadSession("a1234567-abcd-1abc-8abc-123456789012")).toBeNull();
+    expect(exists).not.toHaveBeenCalled();
+  } finally {
+    exists.mockRestore();
+  }
+});

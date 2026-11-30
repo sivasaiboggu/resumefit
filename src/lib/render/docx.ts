@@ -43,6 +43,7 @@ function entryHead(left: string, right: string): Paragraph {
 
 export async function renderResumeDocx(resume: Resume): Promise<Buffer> {
   const b = resume.basics;
+  const { experience: roles = [], education: schools = [], projects: work = [], skills = [] } = resume;
   const contact = [b.location, b.phone, b.email, b.linkedin, b.github].filter(Boolean).join("  |  ");
 
   const children: Paragraph[] = [
@@ -74,9 +75,9 @@ export async function renderResumeDocx(resume: Resume): Promise<Buffer> {
     children.push(heading("Professional Summary"));
     children.push(new Paragraph({ children: [new TextRun({ text: resume.summary, size: 22, font: "Calibri" })] }));
   }
-  if (resume.experience.length) {
+  if (roles.length) {
     children.push(heading("Experience"));
-    for (const e of resume.experience) {
+    for (const e of roles) {
       children.push(entryHead(e.company, dateRange(e.startDate, e.endDate)));
       children.push(
         new Paragraph({
@@ -87,7 +88,7 @@ export async function renderResumeDocx(resume: Resume): Promise<Buffer> {
           ],
         }),
       );
-      for (const h of e.highlights) {
+      for (const h of (e.highlights ?? [])) {
         children.push(
           new Paragraph({
             bullet: { level: 0 },
@@ -98,14 +99,14 @@ export async function renderResumeDocx(resume: Resume): Promise<Buffer> {
       }
     }
   }
-  if (resume.projects.length) {
+  if (work.length) {
     children.push(heading("Projects"));
-    for (const p of resume.projects) {
-      children.push(entryHead(p.name, p.technologies.join(", ")));
+    for (const p of work) {
+      children.push(entryHead(p.name, (p.technologies ?? []).join(", ")));
       if (p.description) {
         children.push(new Paragraph({ children: [new TextRun({ text: p.description, size: 22, font: "Calibri" })] }));
       }
-      for (const h of p.highlights) {
+      for (const h of (p.highlights ?? [])) {
         children.push(
           new Paragraph({
             bullet: { level: 0 },
@@ -116,9 +117,9 @@ export async function renderResumeDocx(resume: Resume): Promise<Buffer> {
       }
     }
   }
-  if (resume.education.length) {
+  if (schools.length) {
     children.push(heading("Education"));
-    for (const e of resume.education) {
+    for (const e of schools) {
       children.push(entryHead(e.institution, dateRange(e.startDate, e.endDate)));
       children.push(
         new Paragraph({
@@ -134,15 +135,15 @@ export async function renderResumeDocx(resume: Resume): Promise<Buffer> {
           ],
         }),
       );
-      if (e.courses.length) {
+      if ((e.courses ?? []).length) {
         children.push(
           new Paragraph({
             spacing: { after: 60 },
-            children: [new TextRun({ text: `Relevant coursework: ${e.courses.join(", ")}`, size: 20, font: "Calibri" })],
+            children: [new TextRun({ text: `Relevant coursework: ${(e.courses ?? []).join(", ")}`, size: 20, font: "Calibri" })],
           }),
         );
       }
-      for (const h of e.highlights) {
+      for (const h of (e.highlights ?? [])) {
         children.push(
           new Paragraph({
             bullet: { level: 0 },
@@ -153,9 +154,9 @@ export async function renderResumeDocx(resume: Resume): Promise<Buffer> {
       }
     }
   }
-  if (resume.skills.length) {
+  if (skills.length) {
     children.push(heading("Skills"));
-    children.push(new Paragraph({ children: [new TextRun({ text: resume.skills.join(", "), size: 22, font: "Calibri" })] }));
+    children.push(new Paragraph({ children: [new TextRun({ text: skills.join(", "), size: 22, font: "Calibri" })] }));
   }
 
   const doc = new Document({

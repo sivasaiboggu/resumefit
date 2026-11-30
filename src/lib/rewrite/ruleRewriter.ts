@@ -36,8 +36,8 @@ function canonicaliseTerms(text: string, jdSkills: string[]): string {
   if (jdSkills.includes("Gemini") && /google gemini/i.test(out)) {
     out = out.replace(/Google Gemini/gi, "Gemini");
   }
-  if (jdSkills.includes("LLMs") && /\bGPT\b/.test(out)) {
-    out = out.replace(/\bGPT\b/g, "LLM");
+  if (jdSkills.includes("LLMs")) {
+    out = out.replace(/\bGPT\b(?![- ]?\d)/g, "LLM");
   }
   return out;
 }

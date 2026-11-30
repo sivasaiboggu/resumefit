@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isSessionId } from "@/lib/sessionId";
 import { loadSession, saveSession } from "@/lib/store";
 import { analyzeJd } from "@/lib/jd/analyze";
 import { scoreResume } from "@/lib/score/score";
@@ -17,12 +18,15 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  if (!isSessionId(body.sessionId)) return NextResponse.json({ error: "Session not found." }, { status: 404 });
   const session = loadSession(body.sessionId);
   if (!session) return NextResponse.json({ error: "Session not found." }, { status: 404 });
 
   const jd = analyzeJd(body.jdText);
   const score = scoreResume(session.resume, jd);
   delete session.rewrite;
+  delete session.rewriteJobId;
+  delete session.rewriteError;
   delete session.finalResume;
   session.jdText = body.jdText;
   session.jd = jd;

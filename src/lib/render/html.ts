@@ -20,38 +20,39 @@ function dateRange(start?: string, end?: string): string {
 
 export function resumeToHtml(resume: Resume): string {
   const b = resume.basics;
+  const { experience: roles = [], education: schools = [], projects: work = [], skills = [] } = resume;
   const contact = [b.location, b.phone, b.email, b.linkedin, b.github].filter(Boolean).join("  |  ");
 
-  const experience = resume.experience
+  const experience = roles
     .map(
-      (e) => `
+      ({ highlights = [], ...e }) => `
       <section class="entry">
         <div class="entry-head"><span class="entry-title">${esc(e.company)}</span><span class="entry-date">${esc(dateRange(e.startDate, e.endDate))}</span></div>
         <div class="entry-sub"><span>${esc(e.position)}</span>${e.location ? `<span class="entry-loc">${esc(e.location)}</span>` : ""}</div>
-        ${e.highlights.length ? `<ul>${e.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        ${highlights.length ? `<ul>${highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
       </section>`,
     )
     .join("");
 
-  const education = resume.education
+  const education = schools
     .map(
-      (e) => `
+      ({ highlights = [], courses = [], ...e }) => `
       <section class="entry">
         <div class="entry-head"><span class="entry-title">${esc(e.institution)}</span><span class="entry-date">${esc(dateRange(e.startDate, e.endDate))}</span></div>
         <div class="entry-sub"><span>${esc([e.studyType, e.area].filter(Boolean).join(" in "))}</span>${e.score ? `<span class="entry-loc">${esc(e.score)}</span>` : ""}</div>
-        ${e.courses.length ? `<p class="courses">Relevant coursework: ${esc(e.courses.join(", "))}</p>` : ""}
-        ${e.highlights.length ? `<ul>${e.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        ${courses.length ? `<p class="courses">Relevant coursework: ${esc(courses.join(", "))}</p>` : ""}
+        ${highlights.length ? `<ul>${highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
       </section>`,
     )
     .join("");
 
-  const projects = resume.projects
+  const projects = work
     .map(
-      (p) => `
+      ({ highlights = [], technologies = [], ...p }) => `
       <section class="entry">
-        <div class="entry-head"><span class="entry-title">${esc(p.name)}</span>${p.technologies.length ? `<span class="entry-date">${esc(p.technologies.join(", "))}</span>` : ""}</div>
+        <div class="entry-head"><span class="entry-title">${esc(p.name)}</span>${technologies.length ? `<span class="entry-date">${esc(technologies.join(", "))}</span>` : ""}</div>
         ${p.description ? `<p>${esc(p.description)}</p>` : ""}
-        ${p.highlights.length ? `<ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        ${highlights.length ? `<ul>${highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
       </section>`,
     )
     .join("");
@@ -89,10 +90,10 @@ export function resumeToHtml(resume: Resume): string {
   ${b.title ? `<p class="title">${esc(b.title)}</p>` : ""}
   ${contact ? `<p class="contact">${esc(contact)}</p>` : ""}
   ${resume.summary ? `<h2>Professional Summary</h2><p>${esc(resume.summary)}</p>` : ""}
-  ${resume.experience.length ? `<h2>Experience</h2>${experience}` : ""}
-  ${resume.projects.length ? `<h2>Projects</h2>${projects}` : ""}
-  ${resume.education.length ? `<h2>Education</h2>${education}` : ""}
-  ${resume.skills.length ? `<h2>Skills</h2><p class="skills-line">${esc(resume.skills.join(", "))}</p>` : ""}
+  ${roles.length ? `<h2>Experience</h2>${experience}` : ""}
+  ${work.length ? `<h2>Projects</h2>${projects}` : ""}
+  ${schools.length ? `<h2>Education</h2>${education}` : ""}
+  ${skills.length ? `<h2>Skills</h2><p class="skills-line">${esc(skills.join(", "))}</p>` : ""}
 </body>
 </html>`;
 }

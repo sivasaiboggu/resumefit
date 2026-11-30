@@ -188,3 +188,12 @@ it("does not let a rewrite borrow a metric or date from another entry", () => {
     expect.stringContaining("jun 2026"),
   ]));
 });
+
+it("allows ordinary verbs containing degree words", () => {
+  const original = "Learned TypeScript while building search tools.";
+  const resume = { ...RESUME, skills: [...RESUME.skills, "TypeScript"] };
+  expect(validateChange({
+    id: "degree-word", section: "experience", sourceKey: "experience:0:highlight:0",
+    original, revised: "Mastered TypeScript while building search tools.", reason: "test",
+  }, resume)).toEqual([]);
+});

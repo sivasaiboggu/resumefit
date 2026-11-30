@@ -79,3 +79,26 @@ describe("resume document extraction", () => {
     expect(resume.skills).toContain("Python");
   });
 });
+
+it.each([
+  "2023-2027\nEducation\nExample College",
+  "Education\nExample College | 2023-2027",
+  "Summary\nCall tracking ID 1234567890.",
+])("does not extract dates or body numbers as a phone (%j)", (text) => {
+  const resume = parseResumeText(`PRIYA NAIR\n${text}`);
+  expect(resume.basics.phone).toBeUndefined();
+});
+
+it("keeps a formatted phone number in the header", () => {
+  expect(parseResumeText("PRIYA NAIR\nPhone: (415) 555-0132\nSkills\nPython").basics.phone).toBe("(415) 555-0132");
+});
+
+it("assigns separated achievements by project technology, independent of personal project names", () => {
+  const resume = parseResumeText([
+    "PRIYA NAIR", "Projects", "AuditMind | Java", "Document Tool | Python",
+    "Achievements", "- Built clause extraction with Python.",
+  ].join("\n"));
+  expect(resume.projects.find((project) => project.name === "Document Tool")?.highlights)
+    .toContain("Built clause extraction with Python.");
+  expect(resume.projects.find((project) => project.name === "AuditMind")?.highlights).toEqual([]);
+});

@@ -78,8 +78,15 @@ export function findEmail(text: string): string | undefined {
   return m?.[0];
 }
 
-/** Extract a phone number (keeps the digits and leading +). */
-export function findPhone(text: string): string | undefined {
-  const m = text.match(/(\+?\d[\d\s()-]{7,}\d)/);
-  return m?.[1].trim();
+/** Extract a plausible phone number from one of the resume's header lines. */
+export function findPhone(header: string): string | undefined {
+  const withoutYearRanges = header.replace(/\b(?:19|20)\d{2}[ \t]*[-\u2013\u2014][ \t]*(?:19|20)\d{2}\b/g, "|");
+  const candidates = withoutYearRanges.matchAll(
+    /(?<![\w@./+-])(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,5}\)[ .-]?)?\d+(?:[ .-]\d+)*(?![\w@/+-]|\.\w)/g,
+  );
+  for (const [candidate] of candidates) {
+    const digits = candidate.replace(/\D/g, "");
+    if (digits.length >= 10 && digits.length <= 15) return candidate;
+  }
+  return undefined;
 }

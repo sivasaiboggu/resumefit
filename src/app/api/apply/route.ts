@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isSessionId } from "@/lib/sessionId";
 import { loadSession, saveSession, applyDecisions } from "@/lib/store";
 import { validateChanges } from "@/lib/validate/validator";
 import { DecisionSchema } from "@/lib/resume/schema";
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid decisions payload." }, { status: 400 });
   }
   const { sessionId, decisions, confirmedSkills } = parsed.data;
+  if (!isSessionId(sessionId)) return NextResponse.json({ error: "Nothing to apply yet. Rewrite first." }, { status: 400 });
   const session = loadSession(sessionId);
   if (!session || !session.rewrite) {
     return NextResponse.json({ error: "Nothing to apply yet. Rewrite first." }, { status: 400 });
@@ -43,7 +45,9 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error: "An accepted change did not pass validation.",
-        violations: validation.failed.flatMap((f) => f.violations),
+        violations: validation.failed.flatMap(({ change, violations }) =>
+          violations.map((reason) => `Change ${change.id} ("${change.original}"): ${reason}`),
+        ),
       },
       { status: 422 },
     );

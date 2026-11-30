@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { loadSession } from "@/lib/store";
+import { isSessionId } from "@/lib/sessionId";
+import { loadSession, saveSession } from "@/lib/store";
 import { enqueueTailorJob, queueBackend, registerRunner } from "@/lib/jobs/queue";
 import { runTailorJob } from "@/lib/pipeline";
 import { db, ensureDb } from "@/lib/db";
@@ -20,11 +22,17 @@ registerRunner(runTailorJob);
 export async function POST(req: Request) {
   const body = (await req.json()) as { sessionId?: string };
   if (!body.sessionId) return NextResponse.json({ error: "sessionId is required." }, { status: 400 });
+  if (!isSessionId(body.sessionId)) return NextResponse.json({ error: "Analyse a job description first." }, { status: 400 });
   const session = loadSession(body.sessionId);
   if (!session || !session.jdText) {
     return NextResponse.json({ error: "Analyse a job description first." }, { status: 400 });
   }
-  const result = await enqueueTailorJob({ sessionId: session.id });
+  const jobId = randomUUID();
+  delete session.rewrite;
+  delete session.rewriteError;
+  session.rewriteJobId = jobId;
+  saveSession(session);
+  const result = await enqueueTailorJob({ sessionId: session.id, jobId });
   if (result.status === "failed") {
     return NextResponse.json({ error: result.error ?? "Rewrite failed." }, { status: 500 });
   }

@@ -41,9 +41,8 @@ npm run build
 ```
 
 Install Playwright Chromium before running the PDF tests or using PDF export.
-Use `npm run start` to serve the production build. The original
-`npm run smoke` script requires a developer-local PDF. The Vitest suite uses
-the fixtures checked into this repository.
+Use `npm run start` to serve the production build. Run `npm run smoke` to
+exercise the pipeline using the checked-in fixtures and in-memory exports.
 
 ## How ResumeFit calculates the score
 
