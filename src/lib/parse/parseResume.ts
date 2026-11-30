@@ -98,7 +98,7 @@ function parseHeader(headerLines: string[], fullText: string): Resume["basics"] 
   const basics: Resume["basics"] = { name: nonEmpty[0] ?? "Unknown" };
   const email = findEmail(fullText);
   if (email) basics.email = email;
-  const phone = findPhone(fullText);
+  const phone = findPhone(nonEmpty.join("\n"));
   if (phone) basics.phone = phone;
   const linkedIn = fullText.match(/linkedin\.com\/in\/[A-Za-z0-9_-]+/i)?.[0];
   if (linkedIn) basics.linkedin = linkedIn;
@@ -107,7 +107,7 @@ function parseHeader(headerLines: string[], fullText: string): Resume["basics"] 
   // Title: the line after the name that is not contact info.
   const titleLine = nonEmpty
     .slice(1)
-    .find((l) => !l.includes("@") && !/\+?\d[\d\s()-]{7,}/.test(l) && !/linkedin|github/i.test(l));
+    .find((l) => !l.includes("@") && !findPhone(l) && !/linkedin|github/i.test(l));
   if (titleLine) basics.title = titleLine.split("|").map((s) => s.trim()).filter(Boolean).join(" | ");
   // Location: a short line with a comma and a place word, before the summary.
   const loc = nonEmpty.find((l) => /,\s*[A-Za-z ]+,\s*\d{6}/.test(l) || /,\s*India\s*$/.test(l));
@@ -394,31 +394,13 @@ function assignAchievements(
 
   for (const bullet of bullets) {
     let best: { kind: "experience" | "project"; index: number; score: number } | null = null;
-    resume.experience.forEach((exp, idx) => {
-      const words = [exp.company, ...(exp.company.includes("Sri City") ? ["sri city networks"] : [])];
-      const s = scoreAgainst(bullet, words) + (bullet.toLowerCase().includes("sri city networks") ? 3 : 0);
-      if (s > 0 && (!best || s > best.score)) best = { kind: "experience", index: idx, score: s };
-    });
-    resume.projects.forEach((proj, idx) => {
-      const words = [proj.name, ...proj.technologies];
-      const s = scoreAgainst(bullet, words);
-      if (s > 0 && (!best || s > best.score)) best = { kind: "project", index: idx, score: s };
-    });
-    // Keyword hints that tie a bullet to a project even when tech names differ.
-    const low = bullet.toLowerCase();
-    const hints: Array<[RegExp, string]> = [
-      [/langgraph agent|cold mail|lead research|finds verified founders/, "AI SDR"],
-      [/contract-intelligence|contract intelligence|clauses|clause/, "AuditMind"],
-      [/career platform|learning roadmap|interview plan|resumes and recommends/, "HireMind"],
-      [/news platform|hyperlocal|mern stack/, "Whispry"],
-    ];
-    for (const [re, name] of hints) {
-      if (re.test(low)) {
-        const pi = resume.projects.findIndex((p) => p.name.toLowerCase().includes(name.toLowerCase()));
-        const ei = resume.experience.findIndex((e) => e.company.toLowerCase().includes(name.toLowerCase()));
-        if (pi >= 0) best = { kind: "project", index: pi, score: 99 };
-        else if (ei >= 0) best = { kind: "experience", index: ei, score: 99 };
-      }
+    for (const [index, exp] of resume.experience.entries()) {
+      const score = scoreAgainst(bullet, [exp.company]);
+      if (score > 0 && (!best || score > best.score)) best = { kind: "experience", index, score };
+    }
+    for (const [index, project] of resume.projects.entries()) {
+      const score = scoreAgainst(bullet, [project.name, ...project.technologies]);
+      if (score > 0 && (!best || score > best.score)) best = { kind: "project", index, score };
     }
     if (best) {
       if (best.kind === "project") resume.projects[best.index].highlights.push(bullet);

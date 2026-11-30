@@ -143,6 +143,11 @@ export default function Home() {
   async function handleAnalyze() {
     if (!sessionId || busy) return;
     setError(null);
+    setRewrite(null);
+    setScore(null);
+    setJd(null);
+    setAts(null);
+    setPreviewHtml("");
     setBusy("Analyzing the job description…");
     try {
       const data = await postJson<{ jd: JdAnalysis; score: ScoreBreakdown }>("/api/analyze", {
@@ -159,12 +164,17 @@ export default function Home() {
       );
       let outcome = rw.rewrite;
       if (rw.status === "queued") {
-        // BullMQ path: poll until the rewrite lands.
+        const timeoutMessage = "Preparing suggestions timed out.";
+        const signal = AbortSignal.timeout(60_000);
         for (let i = 0; i < 30; i++) {
           await new Promise((r) => setTimeout(r, 2000));
-          const res = await fetch(`/api/session/${sessionId}`);
-          if (!res.ok) throw new Error("Could not check rewrite progress.");
-          const s = await res.json();
+          const res = await fetch(`/api/session/${sessionId}`, { signal }).catch((err) => {
+            if (signal.aborted) throw new Error(timeoutMessage);
+            throw err;
+          });
+          const s = await res.json().catch(() => null);
+          if (signal.aborted) throw new Error(timeoutMessage);
+          if (!res.ok || !s) throw new Error(s?.error ?? "Could not check rewrite progress.");
           if (s.rewrite) {
             outcome = s.rewrite;
             setScore(s.score);
@@ -172,6 +182,7 @@ export default function Home() {
             break;
           }
         }
+        if (!outcome) throw new Error(timeoutMessage);
       }
       if (!outcome) throw new Error("ResumeFit couldn’t finish preparing suggestions.");
       setRewrite(outcome);

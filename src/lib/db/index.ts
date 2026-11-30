@@ -16,12 +16,11 @@ fs.mkdirSync(dataDir, { recursive: true });
 const client = createClient({ url: `file:${path.join(dataDir, "resumefit.db")}` });
 export const db = drizzle(client, { schema });
 
-let migrated = false;
+let migration: Promise<void> | undefined;
 
 /** Create the dev tables if they do not exist yet. Safe to call often. */
-export async function ensureDb(): Promise<void> {
-  if (migrated) return;
-  await client.execute(`
+export function ensureDb(): Promise<void> {
+  migration ??= client.execute(`
     CREATE TABLE IF NOT EXISTS tailor_jobs (
       id TEXT PRIMARY KEY,
       created_at INTEGER NOT NULL,
@@ -31,6 +30,9 @@ export async function ensureDb(): Promise<void> {
       score INTEGER,
       engine TEXT
     )
-  `);
-  migrated = true;
+  `).then(() => undefined, (error) => {
+    migration = undefined;
+    throw error;
+  });
+  return migration;
 }

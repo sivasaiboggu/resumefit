@@ -13,6 +13,7 @@ import { Queue } from "bullmq";
 
 export type TailorJobData = {
   sessionId: string;
+  jobId?: string;
 };
 
 export type JobResult = {

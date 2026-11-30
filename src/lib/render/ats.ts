@@ -1,3 +1,4 @@
+import { hasKeyword } from "../textMatch";
 import { extractTextFromPdf } from "../parse/extractText";
 import { findSkillsInText } from "../jd/analyze";
 import type { JdAnalysis } from "../jd/analyze";
@@ -48,18 +49,13 @@ export async function checkAts(pdf: Buffer, jd?: JdAnalysis): Promise<AtsReport>
     detail: garbled ? "Replacement or control characters found in the extracted text." : "Clean text throughout.",
   });
 
-  const foundHeadings = EXPECTED_HEADINGS.filter((h) =>
-    text.toLowerCase().includes(h.toLowerCase()),
-  );
-  const inOrder =
-    foundHeadings.length > 0 &&
-    foundHeadings.every((h, i) => {
-      if (i === 0) return true;
-      return (
-        text.toLowerCase().indexOf(h.toLowerCase()) >
-        text.toLowerCase().indexOf(foundHeadings[i - 1].toLowerCase())
-      );
-    });
+  const lines = text.split("\n").map((line) => line.trim().toLowerCase());
+  const headings = EXPECTED_HEADINGS.map((heading) => ({
+    heading,
+    line: lines.indexOf(heading.toLowerCase()),
+  })).filter(({ line }) => line >= 0);
+  const foundHeadings = headings.map(({ heading }) => heading);
+  const inOrder = headings.every(({ line }, i) => i === 0 || line > headings[i - 1].line);
   items.push({
     label: "Standard headings in order",
     passed: foundHeadings.length >= 4 && inOrder,
@@ -72,12 +68,9 @@ export async function checkAts(pdf: Buffer, jd?: JdAnalysis): Promise<AtsReport>
     detail: `${pages} ${pages === 1 ? "page" : "pages"}. Resumes under 10 years of experience should fit on 1 page; 2 is the hard limit here.`,
   });
 
+  const passed = items.every((item) => item.passed);
   if (jd) {
-    const low = text.toLowerCase();
-    const covered = jd.keywords.filter((k) => {
-      if (low.includes(k.toLowerCase())) return true;
-      return k.toLowerCase().endsWith("s") && low.includes(k.toLowerCase().slice(0, -1));
-    });
+    const covered = jd.keywords.filter((keyword) => hasKeyword(text, keyword));
     const pct = jd.keywords.length === 0 ? 100 : Math.round((covered.length / jd.keywords.length) * 100);
     items.push({
       label: "Job description keywords present",
@@ -97,5 +90,5 @@ export async function checkAts(pdf: Buffer, jd?: JdAnalysis): Promise<AtsReport>
     });
   }
 
-  return { pages, items, passed: items.every((i) => i.passed) };
+  return { pages, items, passed };
 }

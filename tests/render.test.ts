@@ -51,3 +51,46 @@ describe("rendering", () => {
     expect(xml).toMatch(/Python/);
   }, 60_000);
 });
+
+const atsResume = parseResumeText(RESUME_TEXT);
+
+it("finds PDF headings on their own lines when the summary starts with Skills include", async () => {
+  const pdf = await renderResumePdf({ ...atsResume, summary: "Skills include Python and FastAPI." });
+  const report = await checkAts(pdf);
+  expect(report.items.find((item) => item.label === "Standard headings in order")).toMatchObject({
+    passed: true,
+    detail: expect.stringContaining("Found 5 of 5"),
+  });
+});
+
+it("does not count JavaScript or Google as PDF keyword matches for Java or Go", async () => {
+  const pdf = await renderResumePdf({ ...atsResume, summary: "Built tools with JavaScript at Google." });
+  const report = await checkAts(pdf, { ...analyzeJd(""), keywords: ["Java", "Go"] });
+  expect(report.items.find((item) => item.label === "Job description keywords present")).toMatchObject({
+    passed: false,
+    detail: expect.stringContaining("0 of 2"),
+  });
+});
+
+it("reports honest JD gaps without failing an ATS-safe PDF", async () => {
+  const pdf = await renderResumePdf(atsResume);
+  const report = await checkAts(pdf, analyzeJd("Requirements\n- Kubernetes"));
+  expect(report.passed).toBe(true);
+  expect(report.items.find((item) => item.label === "Required JD skills present")?.detail).toContain("Kubernetes");
+});
+
+it.each(["HTML", "DOCX"])("renders %s when optional arrays are missing", async (format) => {
+  const legacy = {
+    basics: atsResume.basics,
+    experience: [{ company: "Acme", position: "Developer" }],
+    projects: [{ name: "CampusBot" }],
+    education: [{ institution: "Example College" }],
+  } as typeof atsResume;
+  if (format === "HTML") {
+    const { resumeToHtml } = await import("../src/lib/render/html");
+    expect(resumeToHtml(legacy)).toContain("Example College");
+  } else {
+    const zip = new AdmZip(await renderResumeDocx(legacy));
+    expect(zip.readAsText("word/document.xml")).toContain("Example College");
+  }
+});

@@ -1,3 +1,4 @@
+import { hasKeyword } from "../textMatch";
 import type { Resume } from "../resume/schema";
 import type { JdAnalysis } from "../jd/analyze";
 import { findSkillsInText } from "../jd/analyze";
@@ -68,23 +69,36 @@ function resumeSkills(resume: Resume): Set<string> {
   return skills;
 }
 
-function hasKeyword(text: string, keyword: string): boolean {
-  const k = keyword.toLowerCase();
-  if (text.includes(k)) return true;
-  // Singular fallback: the JD says "LLMs", the resume says "LLM agent".
-  if (k.endsWith("s") && text.includes(k.slice(0, -1))) return true;
-  return false;
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+function dateMonth(date: string | undefined, end: boolean, now: Date): number {
+  if (end && date === "Present") return now.getFullYear() * 12 + now.getMonth() + 1;
+  const iso = date?.match(/^(\d{4})-(0[1-9]|1[0-2])(?:-\d{2})?$/);
+  if (iso) return Number(iso[1]) * 12 + Number(iso[2]) - (end ? 0 : 1);
+  const match = date?.trim().match(/^(?:([a-z]+)\s+)?(\d{4})$/i);
+  if (!match) return NaN;
+  const year = Number(match[2]);
+  // Keep the half-year estimate when the end date specifies only a year.
+  if (!match[1]) return year * 12 + (end ? 6 : 0);
+  const month = MONTHS.indexOf(match[1].slice(0, 3).toLowerCase());
+  return month < 0 ? NaN : year * 12 + month + (end ? 1 : 0);
 }
 
 /** Estimate the resume's seniority band from dated experience. */
 export function resumeSeniority(resume: Resume): SeniorityBand {
-  let years = 0;
-  for (const exp of resume.experience) {
-    const start = parseInt(exp.startDate?.match(/\d{4}/)?.[0] ?? "", 10);
-    const endMatch = exp.endDate?.match(/\d{4}/);
-    const end = exp.endDate === "Present" ? new Date().getFullYear() : parseInt(endMatch?.[0] ?? "", 10);
-    if (start && end && end >= start) years += end - start + 0.5;
+  const now = new Date();
+  const ranges = resume.experience.map((exp) => ({
+    start: dateMonth(exp.startDate, false, now),
+    end: dateMonth(exp.endDate, true, now),
+  })).filter(({ start, end }) => end > start).sort((a, b) => a.start - b.start);
+
+  let months = 0;
+  let coveredUntil = 0;
+  for (const { start, end } of ranges) {
+    months += Math.max(0, end - Math.max(start, coveredUntil));
+    coveredUntil = Math.max(coveredUntil, end);
   }
+  const years = months / 12;
   if (years < 1) return "intern";
   if (years < 2) return "entry";
   if (years < 3) return "junior";

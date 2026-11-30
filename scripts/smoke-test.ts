@@ -1,17 +1,8 @@
-/**
- * End-to-end smoke test. Runs the whole pipeline outside the web
- * server, with the real resume and a real sample JD:
- *
- *   parse Siva's A2 PDF -> analyse the sample JD -> score -> rewrite
- *   (rule-based) -> validate -> apply all accepted changes -> render
- *   PDF + DOCX -> ATS check.
- *
- * Run with `npm run smoke`. Exits non-zero on any failed assertion.
- * Writes the outputs to data/smoke/ for inspection.
- */
+/** Exercise the pipeline with a synthetic source PDF and in-memory exports. */
 import fs from "node:fs";
 import path from "node:path";
 import AdmZip from "adm-zip";
+import { chromium } from "playwright";
 import { extractTextFromPdf } from "../src/lib/parse/extractText";
 import { parseResumeText } from "../src/lib/parse/parseResume";
 import { analyzeJd } from "../src/lib/jd/analyze";
@@ -23,9 +14,6 @@ import { renderResumePdf } from "../src/lib/render/pdf";
 import { renderResumeDocx } from "../src/lib/render/docx";
 import { checkAts } from "../src/lib/render/ats";
 
-const A2_PDF =
-  "/home/hatch/workspace/goals/ai-agent-job-search-founder-cold-mails-and-applications/files/sivasai-boggu-ats-resume-elip/Sivasai_Boggu_Resume_Elip_A2.pdf";
-
 function assert(cond: boolean, message: string): void {
   if (!cond) {
     console.error(`SMOKE FAIL: ${message}`);
@@ -34,26 +22,31 @@ function assert(cond: boolean, message: string): void {
   console.log(`  ok: ${message}`);
 }
 
-async function main(): Promise<void> {
-  const outDir = path.join(process.cwd(), "data", "smoke");
-  fs.mkdirSync(outDir, { recursive: true });
-  const jdText = fs.readFileSync(path.join(process.cwd(), "tests/fixtures/sample-jd.md"), "utf-8");
+async function sourcePdf(text: string): Promise<Buffer> {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent("<pre style='white-space: pre-wrap; font: 12px Arial, sans-serif'></pre>");
+    await page.locator("pre").evaluate((element, content) => { element.textContent = content; }, text);
+    return await page.pdf();
+  } finally {
+    await browser.close();
+  }
+}
 
-  console.log("1. Parse Siva's A2 PDF");
-  const buf = fs.readFileSync(A2_PDF);
-  const { text, pages } = await extractTextFromPdf(buf);
+async function main(): Promise<void> {
+  const fixtureDir = path.join(process.cwd(), "tests", "fixtures");
+  const source = fs.readFileSync(path.join(fixtureDir, "sample-resume.txt"), "utf-8");
+  const jdText = fs.readFileSync(path.join(fixtureDir, "sample-jd.md"), "utf-8");
+
+  console.log("1. Parse the sample resume PDF");
+  const { text, pages } = await extractTextFromPdf(await sourcePdf(source));
   assert(pages === 1, `source PDF is 1 page (got ${pages})`);
   const resume = parseResumeText(text);
-  assert(resume.basics.name === "SIVASAI BOGGU", `name is SIVASAI BOGGU (got ${resume.basics.name})`);
-  assert(resume.projects.length === 3, `3 projects (got ${resume.projects.length})`);
-  assert(
-    resume.projects.map((p) => p.name).join("|") === "AI SDR / Lead Research Agent|AuditMind|HireMind AI",
-    `project names match: ${resume.projects.map((p) => p.name).join(", ")}`,
-  );
-  const whispry = resume.experience.find((e) => e.company === "Whispry");
-  assert(!!whispry, "Whispry experience found");
-  assert(whispry?.startDate === "Aug 2026", `Whispry starts Aug 2026 (got ${whispry?.startDate})`);
-  assert(whispry?.endDate === "Present", `Whispry ends Present (got ${whispry?.endDate})`);
+  assert(resume.basics.name === "PRIYA NAIR", "the source name is extracted");
+  assert(resume.projects.map((project) => project.name).join("|") === "CampusBot|Portfolio Site", "both projects are extracted");
+  const role = resume.experience.find((entry) => entry.company === "FinEdge");
+  assert(role?.startDate === "Jun 2026" && role.endDate === "Present", "the role and date range are extracted");
 
   console.log("2. Analyse JD and score");
   const jd = analyzeJd(jdText);
@@ -63,7 +56,7 @@ async function main(): Promise<void> {
   const score = scoreResume(resume, jd);
   console.log(`  score: ${score.total}/100 (required ${score.requiredSkillCoverage}%, preferred ${score.preferredSkillCoverage}%, keywords ${score.keywordCoverage}%, seniority ${score.seniorityMatch}%)`);
   assert(score.total >= 0 && score.total <= 100, "score in range 0-100");
-  assert(score.missingRequired.length >= 0, `gaps reported: ${score.missingRequired.join(", ") || "none"}`);
+  assert(score.missingRequired.includes("LangGraph"), `gaps reported: ${score.missingRequired.join(", ") || "none"}`);
 
   console.log("3. Rewrite (rule-based, no key) and validate");
   const outcome = await rewriteResume(resume, jd, jdText, null);
@@ -88,30 +81,30 @@ async function main(): Promise<void> {
   console.log("4. Apply all accepted changes");
   const decisions = outcome.changes.map((c) => ({ changeId: c.id, decision: "accept" as const }));
   const finalResume = applyDecisions(outcome.resume, outcome.changes, decisions);
-  assert(finalResume.basics.name === "SIVASAI BOGGU", "final resume keeps the name");
+  assert(finalResume.basics.name === "PRIYA NAIR", "final resume keeps the name");
 
   console.log("5. Render PDF and DOCX");
   const pdf = await renderResumePdf(finalResume);
-  fs.writeFileSync(path.join(outDir, "sivasai-tailored.pdf"), pdf);
   const extracted = await extractTextFromPdf(pdf);
   assert(extracted.pages >= 1 && extracted.pages <= 2, `tailored PDF is 1-2 pages (got ${extracted.pages})`);
-  assert(extracted.text.includes("SIVASAI BOGGU"), "tailored PDF text contains the name");
-  assert(extracted.text.includes("Whispry"), "tailored PDF text contains Whispry");
-  assert(extracted.text.includes("Aug 2026"), "tailored PDF text contains Aug 2026");
+  assert(extracted.text.includes("PRIYA NAIR"), "tailored PDF text contains the name");
+  assert(extracted.text.includes("FinEdge"), "tailored PDF text contains FinEdge");
+  assert(extracted.text.includes("Jun 2026"), "tailored PDF text contains Jun 2026");
   console.log(`  PDF: ${extracted.pages} page(s), ${extracted.text.trim().length} chars of extractable text`);
 
   const docx = await renderResumeDocx(finalResume);
-  fs.writeFileSync(path.join(outDir, "sivasai-tailored.docx"), docx);
   const zip = new AdmZip(docx);
   const xml = zip.getEntry("word/document.xml")?.getData().toString("utf-8") ?? "";
-  assert(xml.includes("SIVASAI BOGGU"), "DOCX document.xml contains the name");
-  assert(xml.includes("Whispry"), "DOCX document.xml contains Whispry");
+  assert(xml.includes("PRIYA NAIR"), "DOCX document.xml contains the name");
+  assert(xml.includes("FinEdge"), "DOCX document.xml contains FinEdge");
   console.log("  DOCX: document.xml verified");
 
   console.log("6. ATS check on the generated PDF");
   const ats = await checkAts(pdf, jd);
   for (const item of ats.items) {
-    console.log(`  ${item.passed ? "PASS" : "FAIL"}: ${item.label} — ${item.detail}`);
+    const status = item.label.includes("JD skills") || item.label.includes("keywords")
+      ? "INFO" : item.passed ? "PASS" : "FAIL";
+    console.log(`  ${status}: ${item.label} | ${item.detail}`);
   }
   const extractable = ats.items.find((i) => i.label.startsWith("Text is extractable"))?.passed;
   const headings = ats.items.find((i) => i.label.startsWith("Standard headings"))?.passed;
@@ -121,10 +114,11 @@ async function main(): Promise<void> {
   assert(headings === true, "ATS: headings in order");
   assert(noGarbled === true, "ATS: no garbled characters");
   assert(pageCount === true, "ATS: page count within limit");
+  assert(ats.passed, "the exported PDF passes the overall ATS check");
 
   console.log("\nSMOKE PASSED");
   console.log(`  score ${score.total}/100, ${outcome.changes.length} changes proposed, ${decisions.length} accepted, 0 rejected`);
-  console.log(`  PDF ${extracted.pages} page(s), DOCX verified, outputs in data/smoke/`);
+  console.log(`  PDF ${extracted.pages} page(s), DOCX verified`);
 }
 
 main().catch((err) => {

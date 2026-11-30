@@ -1,3 +1,4 @@
+import { termPattern } from "../textMatch";
 import { DOMAIN_KEYWORDS, SENIORITY_BANDS, SENIORITY_KEYWORDS, skillSurfaceForms, type SeniorityBand } from "./skills";
 
 /**
@@ -58,21 +59,17 @@ function splitSections(jd: string): Array<{ heading: string; lines: string[] }> 
 
 /** Find taxonomy skills mentioned in a block of text. */
 export function findSkillsInText(text: string): string[] {
-  const low = ` ${text.toLowerCase()} `;
   const forms = skillSurfaceForms();
   const found = new Set<string>();
   // Longest surface forms first so "next.js" wins over "js"-style collisions.
   const entries = [...forms.entries()].sort((a, b) => b[0].length - a[0].length);
   for (const [form, canonical] of entries) {
-    // Word-boundary aware match; allow plural "s" on single words.
-    const escaped = form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const re = new RegExp(`(?<![a-z0-9])${escaped}s?(?![a-z0-9])`, "i");
-    if (re.test(low)) found.add(canonical);
+    if (termPattern(form, true).test(text)) found.add(canonical);
   }
   return [...found];
 }
 
-function detectSeniority(jd: string, sections: Array<{ heading: string; lines: string[] }>): SeniorityBand | null {
+function detectSeniority(sections: Array<{ heading: string; lines: string[] }>): SeniorityBand | null {
   // Only the title, the intro, and the requirements carry seniority.
   // Benefits and "about us" sections mention senior people without
   // describing the role ("mentorship from senior engineers").
@@ -87,7 +84,8 @@ function detectSeniority(jd: string, sections: Array<{ heading: string; lines: s
   let best: { band: SeniorityBand; pos: number } | null = null;
   for (const band of SENIORITY_BANDS) {
     for (const keyword of SENIORITY_KEYWORDS[band]) {
-      const pos = low.indexOf(keyword);
+      const pattern = keyword === "senior" ? /\bsenior\b(?![ -]+year\b)/i : termPattern(keyword);
+      const pos = low.search(pattern);
       if (pos >= 0 && (!best || pos < best.pos)) best = { band, pos };
     }
   }
@@ -165,7 +163,7 @@ export function analyzeJd(jd: string): JdAnalysis {
   return {
     requiredSkills: [...required].sort(),
     preferredSkills: [...preferred].sort(),
-    seniority: detectSeniority(jd, sections),
+    seniority: detectSeniority(sections),
     domain: detectDomain(jd),
     keywords: extractKeywords(jd, allSkills),
     requirementLines: requirementLines.slice(0, 12),

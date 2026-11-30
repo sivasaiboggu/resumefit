@@ -1,3 +1,4 @@
+import { termPattern } from "../textMatch";
 import type { Change, Resume } from "../resume/schema";
 import { findSkillsInText } from "../jd/analyze";
 import { ALL_SKILL_NAMES } from "../jd/skills";
@@ -81,10 +82,9 @@ function sourceFacts(resume: Resume): {
     ]),
   ];
   const text = parts.join(" ");
-  const low = text.toLowerCase();
   return {
     skills: skillsIn(text),
-    degrees: new Set(DEGREE_WORDS.filter((d) => low.includes(d))),
+    degrees: new Set(DEGREE_WORDS.filter((d) => termPattern(d, true).test(text))),
   };
 }
 
@@ -127,9 +127,8 @@ export function validateChange(
       violations.push(`Adds a skill not in the source resume: "${s}". Only the user can confirm a new skill.`);
     }
   }
-  const low = revised.toLowerCase();
   for (const d of DEGREE_WORDS) {
-    if (low.includes(d) && !facts.degrees.has(d)) {
+    if (termPattern(d, true).test(revised) && !facts.degrees.has(d)) {
       violations.push(`Adds a degree not in the original bullet: "${d}".`);
     }
   }

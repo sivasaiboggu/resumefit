@@ -82,3 +82,29 @@ describe("scoreResume", () => {
     expect(empty.requiredSkillCoverage).toBe(0);
   });
 });
+
+it.each([
+  ["Open to a senior year student", "intern"],
+  ["We are a leader in education", null],
+  ["Senior Software Engineer", "senior"],
+  ["Lead Developer", "lead"],
+])("detects role seniority in %j", (posting, expected) => {
+  expect(analyzeJd(posting).seniority).toBe(expected);
+});
+
+it("counts distinct keyword tokens and retains the singular fallback", () => {
+  const resume = parseResumeText("PRIYA NAIR\nSummary\nBuilt an LLM tool with JavaScript at Google using C++.");
+  const score = scoreResume(resume, { ...analyzeJd(""), keywords: ["Java", "Go", "LLMs", "C++"] });
+  expect(score.matchedKeywords).toEqual(["LLMs", "C++"]);
+});
+
+it.each([
+  ["Jan 2020", "Jan 2023", "Jan 2021", "Jan 2024"],
+  ["2020-01", "2023-01", "2021-01", "2024-01"],
+  ["2020", "2023", "2021", "2024"],
+])("unions concurrent roles from %s to %s and %s to %s", (startDate, endDate, nextStart, nextEnd) => {
+  const resume = parseResumeText(RESUME_TEXT);
+  const role = { ...resume.experience[0], startDate, endDate };
+  const overlapping = { ...role, startDate: nextStart, endDate: nextEnd };
+  expect(scoreResume({ ...resume, experience: [role, overlapping] }, analyzeJd("")).resumeSeniority).toBe("mid");
+});

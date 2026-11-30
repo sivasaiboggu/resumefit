@@ -53,3 +53,12 @@ it("reports Groq rate limiting without reading provider response data", async ()
     vi.unstubAllGlobals();
   }
 });
+
+it("keeps a GPT version while canonicalising a standalone GPT token", async () => {
+  const source = { ...resume, experience: [{
+    ...resume.experience[0], highlights: ["Worked on a GPT-4 service that uses GPT to return search results."],
+  }] };
+  const posting = "Requirements\nExperience with LLMs";
+  const result = await rewriteResume(source, analyzeJd(posting), posting, null);
+  expect(result.changes[0]?.revised).toContain("GPT-4 service that uses LLM");
+});

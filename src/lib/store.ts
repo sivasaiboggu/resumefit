@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { isSessionId } from "./sessionId";
 import type { Change, Decision, Resume } from "./resume/schema";
 import type { JdAnalysis } from "./jd/analyze";
 import type { ScoreBreakdown } from "./score/score";
@@ -23,6 +24,8 @@ export interface Session {
   jd?: JdAnalysis;
   score?: ScoreBreakdown;
   rewrite?: RewriteOutcome;
+  rewriteJobId?: string;
+  rewriteError?: string;
   finalResume?: Resume;
   confirmedSkills?: string[];
 }
@@ -34,16 +37,18 @@ export function newSessionId(): string {
 }
 
 function sessionPath(id: string): string {
+  if (!isSessionId(id)) throw new Error("Invalid session ID.");
   return path.join(sessionsDir, `${id}.json`);
 }
 
 export function saveSession(session: Session): void {
+  const file = sessionPath(session.id);
   fs.mkdirSync(sessionsDir, { recursive: true });
-  fs.writeFileSync(sessionPath(session.id), JSON.stringify(session, null, 2), "utf-8");
+  fs.writeFileSync(file, JSON.stringify(session, null, 2), "utf-8");
 }
 
 export function loadSession(id: string): Session | null {
-  if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return null;
+  if (!isSessionId(id)) return null;
   const p = sessionPath(id);
   if (!fs.existsSync(p)) return null;
   try {

@@ -19,7 +19,7 @@ const connection = new IORedis(redisUrl, { maxRetriesPerRequest: null });
 const worker = new Worker<TailorJobData>(
   "tailor",
   async (job) => {
-    const result = await runTailorJob(job.data);
+    const result = await runTailorJob(job.data, job.attemptsMade + 1 >= (job.opts.attempts ?? 1));
     if (result.status === "failed") throw new Error(result.error ?? "Tailor job failed.");
     return result;
   },

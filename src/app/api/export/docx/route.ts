@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isSessionId } from "@/lib/sessionId";
 import { loadSession } from "@/lib/store";
 import { renderResumeDocx } from "@/lib/render/docx";
 
@@ -9,6 +10,7 @@ export const maxDuration = 60;
 export async function GET(req: Request) {
   const id = new URL(req.url).searchParams.get("sessionId");
   if (!id) return NextResponse.json({ error: "sessionId is required." }, { status: 400 });
+  if (!isSessionId(id)) return NextResponse.json({ error: "Session not found." }, { status: 404 });
   const session = loadSession(id);
   if (!session) return NextResponse.json({ error: "Session not found." }, { status: 404 });
   const resume = session.finalResume ?? session.resume;
