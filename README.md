@@ -86,9 +86,8 @@ posting omits seniority, that component scores 100.
   with local system fonts, and `docx` generates the Word file. The PDF
   template targets one page for under 10 years of experience. The ATS check
   enforces a two-page maximum and checks the text it extracts from the PDF.
-- **Keep motion optional.** The Next.js interface uses Tailwind and GSAP.
-  Pointer navigation uses short transitions between stages. Keyboard
-  navigation and reduced-motion mode show the next stage immediately.
+- **Keep motion optional.** The Next.js interface uses Tailwind and CSS for button feedback.
+  Stages change immediately. Reduced motion disables button press effects.
 
 ## Project status
 

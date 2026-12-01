@@ -58,11 +58,11 @@ WORKFLOW
 Before coding each milestone, write a short plan listing files and decisions. Ask me only if blocked. Prefer boring, proven solutions. Explain trade-offs in the README's "Decisions" section. Final deliverable: running app, seed data, test suite green, deploy instructions.
 ```
 
-## Current UI polish
+## Current interface
 
-This branch uses GSAP for step, list, and score transitions and respects
-the operating system's reduced-motion preference. See the README for
-runtime behavior and the remaining gap between v1 and this original brief.
+The ResumeFit workbench uses Tailwind and CSS for press feedback. See the
+[interface design system](.interface-design/system.md) for current tokens,
+screen layouts and responsiveness.
 
 ## Stack (original project brief)
 

@@ -9,29 +9,38 @@ import {
   Pencil,
   ShieldCheck,
   Upload,
+  ClipboardList,
+  ScanLine,
+  GitCompare,
+  Info,
+  AlignLeft,
+  Clock3,
   X,
   XCircle,
 } from "lucide-react";
-import { gsap } from "gsap";
-import { CustomEase } from "gsap/CustomEase";
 import type { Resume } from "@/lib/resume/schema";
 import type { JdAnalysis } from "@/lib/jd/analyze";
 import type { ScoreBreakdown } from "@/lib/score/score";
 import type { RewriteOutcome } from "@/lib/rewrite/llmRewriter";
 import type { AtsReport } from "@/lib/render/ats";
 
-type Step = "upload" | "review" | "jd" | "diff" | "export";
+type Step = "upload" | "review" | "jd" | "analysis" | "diff" | "export";
 
 const formatNumber = new Intl.NumberFormat("en");
 const formatPercent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 2 });
 
 const STEPS: Array<{ id: Step; label: string }> = [
   { id: "upload", label: "Upload" },
-  { id: "review", label: "Review" },
+  { id: "review", label: "Parsed resume" },
   { id: "jd", label: "Job description" },
-  { id: "diff", label: "Diff review" },
+  { id: "analysis", label: "Match analysis" },
+  { id: "diff", label: "Changes" },
   { id: "export", label: "Export" },
 ];
+
+function isCoverageItem(label: string) {
+  return label === "Job description keywords present" || label === "Required JD skills present";
+}
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -63,7 +72,10 @@ export default function Home() {
   const [fileName, setFileName] = useState<string>("");
   const fileRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<HTMLTextAreaElement>(null);
-  const pointerNavigation = useRef(false);
+  const editButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null);
 
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
@@ -81,24 +93,6 @@ export default function Home() {
 
     stage.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    if (!pointerNavigation.current) return;
-
-    const motion = gsap.matchMedia();
-    motion.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.registerPlugin(CustomEase);
-      const curve = getComputedStyle(stage).getPropertyValue("--ease-out").trim();
-      const ease = CustomEase.create("", curve.slice("cubic-bezier(".length, -1));
-      gsap.from(stage, { opacity: 0.55, y: 6, filter: "blur(2px)", duration: 0.2, ease, clearProps: "opacity,transform,filter" });
-      const items = stage.querySelectorAll("[data-stagger]");
-      if (items.length) {
-        gsap.from(items, { opacity: 0.65, y: 4, duration: 0.18, stagger: { amount: 0.07 }, ease, clearProps: "opacity,transform" });
-      }
-      const bars = stage.querySelectorAll("[data-score-bar]");
-      if (bars.length) {
-        gsap.from(bars, { scaleX: 0.78, duration: 0.24, transformOrigin: "left center", ease, clearProps: "transform,transformOrigin" });
-      }
-    }, stageRef);
-    return () => motion.revert();
   }, [step]);
 
   useEffect(() => {
@@ -115,6 +109,7 @@ export default function Home() {
     if (busy) return;
     setError(null);
     setBusy("Reading your resume…");
+    setStep("upload");
     try {
       const form = new FormData();
       form.append("file", file);
@@ -125,6 +120,9 @@ export default function Home() {
       setResume(data.resume);
       setFileName(file.name);
       setJdText("");
+      setJd(null);
+      setScore(null);
+      setRewrite(null);
       setConfirmedSkills([]);
       setDecisions({});
       setEditing({});
@@ -157,7 +155,24 @@ export default function Home() {
       });
       setJd(data.jd);
       setScore(data.score);
-      setBusy("Preparing suggested edits…");
+      setStep("analysis");
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "ResumeFit couldn’t analyze this posting.";
+      setError(`${message} Check the job description and try again.`);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function handleRewrite() {
+    if (!sessionId || busy) return;
+    if (rewrite) {
+      setStep("diff");
+      return;
+    }
+    setError(null);
+    setBusy("Preparing suggested edits…");
+    try {
       const rw = await postJson<{ status: string; rewrite?: RewriteOutcome; score?: ScoreBreakdown; jd?: JdAnalysis }>(
         "/api/rewrite",
         { sessionId },
@@ -191,8 +206,8 @@ export default function Home() {
       setOpenEditor(null);
       setStep("diff");
     } catch (e) {
-      const message = e instanceof Error ? e.message : "ResumeFit couldn’t analyze this posting.";
-      setError(`${message} Check the job description and try again.`);
+      const message = e instanceof Error ? e.message : "ResumeFit couldn’t prepare suggestions.";
+      setError(`${message} Select Review suggested changes to retry.`);
     } finally {
       setBusy(null);
     }
@@ -201,6 +216,7 @@ export default function Home() {
   async function handleApply() {
     if (!sessionId || !rewrite || busy) return;
     setError(null);
+    setExportError(null);
     setBusy("Applying your decisions…");
     setOpenEditor(null);
     try {
@@ -225,9 +241,34 @@ export default function Home() {
       const message = e instanceof Error ? e.message : "ResumeFit couldn’t load the preview.";
       setError(message.startsWith("An accepted change did not pass validation.")
         ? `${message} Edit or reject the affected change, then try again.`
-        : message);
+        : message === "Could not load the resume preview." ? `${message} Select Preview resume to retry.` : message);
     } finally {
       setBusy(null);
+    }
+  }
+
+  async function downloadResume(event: React.MouseEvent<HTMLAnchorElement>, format: "pdf" | "docx") {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (downloading || !sessionId) return;
+
+    setDownloading(format);
+    setExportError(null);
+    try {
+      const response = await fetch(event.currentTarget.href);
+      if (!response.ok) throw new Error();
+      const href = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = href;
+      const disposition = response.headers.get("Content-Disposition");
+      link.download = disposition?.match(/filename="([^"]+)"/)?.[1] ?? `resume.${format}`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    } catch {
+      const label = format.toUpperCase();
+      setExportError(`ResumeFit couldn’t download the ${label}. Select Download ${label} to retry.`);
+    } finally {
+      setDownloading(null);
     }
   }
 
@@ -236,7 +277,7 @@ export default function Home() {
 
   const statusNotice = busy && (
     <div className="notice mt-3" role="status">
-      <span className="status-dot" aria-hidden="true" />
+      <Clock3 size={18} aria-hidden="true" />
       {busy}
     </div>
   );
@@ -249,80 +290,93 @@ export default function Home() {
   );
 
   return (
-    <div
-      className="workspace"
-      onClickCapture={(event) => {
-        if (!busy && event.target !== fileRef.current) {
-          pointerNavigation.current = event.detail > 0;
-        }
-      }}
-    >
+    <div className="workspace">
       <header className="masthead">
-        <div className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
-          <span className="brand-mark"><FileText size={17} aria-hidden="true" /></span>
+        <div className="wordmark">
+          <span className="brand-mark"><ScanLine size={20} aria-hidden="true" /></span>
           ResumeFit
         </div>
+        <p>Resume tailoring workbench</p>
       </header>
 
-      {step !== "upload" && (
-        <nav className="progress" aria-label="Progress">
-          <ol>
-            {STEPS.map((item, index) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  aria-current={step === item.id ? "step" : undefined}
-                  disabled={index >= stepIndex || !!busy}
-                  onClick={() => { setError(null); setStep(item.id); }}
-                >
-                  <span className="step-dot" aria-hidden="true">
-                    {index < stepIndex ? <Check aria-hidden="true" size={12} /> : index + 1}
-                  </span>
-                  {item.label}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
+      <nav className="progress" aria-label="Resume workflow">
+        <ol>
+          {STEPS.map((item, index) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                aria-current={step === item.id ? "step" : undefined}
+                disabled={index >= stepIndex || !!busy || !!downloading}
+                onClick={() => { setError(null); setStep(item.id); }}
+              >
+                <span className="step-number" aria-hidden="true">
+                  {index < stepIndex ? <Check size={14} /> : index + 1}
+                </span>
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void handleUpload(file);
+        }}
+      />
 
       <div ref={stageRef} className="stage">
         {step === "upload" && (
           <main className="landing">
             <div className="landing-copy">
               <h1 tabIndex={-1}>Tailor your resume to the job</h1>
-              <p>See how your resume matches a job posting, then review suggested edits before you export.</p>
+              <p>Compare your resume with a job posting before choosing edits.</p>
             </div>
-            <section className="upload-panel" aria-labelledby="upload-title">
-              <h2 id="upload-title">Upload your resume</h2>
-              <p id="upload-help">Text-based PDF or DOCX, up to 5 MB.</p>
-              <div className="dropzone" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
-                event.preventDefault();
-                pointerNavigation.current = true;
-                const file = event.dataTransfer.files[0];
-                if (file) void handleUpload(file);
-              }}>
-                <span className="upload-mark"><Upload size={22} aria-hidden="true" /></span>
-                <p>Drag and drop your file here</p>
-                <button type="button" disabled={!!busy} onClick={() => fileRef.current?.click()} className="primary-button" aria-describedby={error ? "stage-error" : "upload-help"}>
-                  Choose resume
-                </button>
-              </div>
-              <noscript><p className="notice">Enable JavaScript to upload your resume.</p></noscript>
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
+            <div className="intake-desk">
+              <section className="intake-cell" aria-labelledby="upload-title">
+                <div className="pane-heading">
+                  <FileText size={20} aria-hidden="true" />
+                  <h2 id="upload-title">Your resume</h2>
+                </div>
+                <div className="dropzone" data-dragging={dragging} onDragOver={(event) => {
+                  event.preventDefault();
+                  if (!busy) setDragging(true);
+                }} onDragLeave={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+                }} onDrop={(event) => {
+                  event.preventDefault();
+                  setDragging(false);
+                  const file = event.dataTransfer.files[0];
                   if (file) void handleUpload(file);
-                }}
-              />
-              {statusNotice}
-              {errorNotice}
-              <p className="privacy-note"><ShieldCheck size={17} aria-hidden="true" /><span>ResumeFit saves sessions on this machine. If you enable Groq, ResumeFit sends resume text and job details to Groq.</span></p>
-            </section>
+                }}>
+                  <Upload size={26} aria-hidden="true" />
+                  <p>Drop your resume here</p>
+                  <p id="upload-help">Text-based PDF or DOCX, up to 5 MB.</p>
+                  <button type="button" disabled={!!busy} onClick={() => fileRef.current?.click()} className="primary-button" aria-describedby={error ? "upload-help stage-error" : "upload-help"}>
+                    Choose resume
+                  </button>
+                  {statusNotice}
+                  {errorNotice}
+                </div>
+                <noscript><p className="notice">Enable JavaScript to upload your resume.</p></noscript>
+              </section>
+              <section className="intake-cell posting-slot" aria-labelledby="posting-title">
+                <div className="pane-heading">
+                  <ClipboardList size={20} aria-hidden="true" />
+                  <h2 id="posting-title">Job description</h2>
+                </div>
+                <div className="waiting-source">
+                  <AlignLeft size={26} aria-hidden="true" />
+                  <p>Paste the job posting after reviewing your resume.</p>
+                </div>
+              </section>
+            </div>
+            <p className="privacy-note"><ShieldCheck size={17} aria-hidden="true" /><span>ResumeFit stores sessions on this machine. If you enable Groq, ResumeFit sends it resume and job text.</span></p>
           </main>
         )}
 
@@ -414,13 +468,13 @@ export default function Home() {
                 onClick={() => { setError(null); setStep("jd"); }}
                 className="primary-button mt-5 w-full"
               >
-                Continue to job description
+                Paste job description
               </button>
               <button
-                onClick={() => setStep("upload")}
+                onClick={() => fileRef.current?.click()}
                 className="secondary-button mt-2 w-full"
               >
-                Upload a different file
+                Choose resume
               </button>
             </aside>
           </main>
@@ -429,45 +483,72 @@ export default function Home() {
         {step === "jd" && (
           <main className="form-stage">
             <h1 tabIndex={-1} className="stage-title">Paste the job description</h1>
-            <p className="mt-3 text-muted">
-              Use the full posting so ResumeFit can compare its skills, keywords, and seniority with your resume.
-            </p>
-            <label htmlFor="job-description" className="mt-6 block text-sm font-semibold">Job description</label>
-            <textarea
-              id="job-description"
-              value={jdText}
-              onChange={(e) => setJdText(e.target.value)}
-              rows={12}
-              aria-describedby={error ? "job-help stage-error" : "job-help"}
-              className="field mt-2 w-full"
-            />
-            <p id="job-help" className="mt-2 text-sm text-muted">Paste at least 50 characters.</p>
-            {statusNotice}
-            {errorNotice}
+            <p className="mt-3 text-muted">Paste the full posting to compare skills, keywords, and seniority.</p>
+            <div className="intake-desk mt-6">
+              <section className="intake-cell">
+                <h2 className="pane-heading"><FileText size={20} aria-hidden="true" /> Your resume</h2>
+                <p className="mt-4 font-semibold">{fileName}</p>
+                {resume?.summary && <p className="mt-2 text-muted">{resume.summary}</p>}
+              </section>
+              <section className="intake-cell">
+                <label htmlFor="job-description" className="pane-heading"><ClipboardList size={20} aria-hidden="true" /> Job description</label>
+                <textarea
+                  id="job-description"
+                  value={jdText}
+                  onChange={(e) => setJdText(e.target.value)}
+                  rows={12}
+                  disabled={!!busy}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "job-help stage-error" : "job-help"}
+                  className="field mt-2 w-full"
+                />
+                <p id="job-help" className="mt-2 text-sm text-muted">Paste at least 50 characters.</p>
+
+                {statusNotice}
+                {errorNotice}
+              </section>
+            </div>
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 onClick={handleAnalyze}
                 disabled={jdText.trim().length < 50 || !!busy}
                 className="primary-button"
               >
-                Analyze and suggest edits
+                Analyze match
               </button>
               <button
                 disabled={!!busy}
                 onClick={() => { setError(null); setStep("review"); }}
                 className="secondary-button"
               >
-                Back
+                Back to parsed resume
               </button>
             </div>
           </main>
         )}
 
-        {step === "diff" && score && jd && rewrite && (
-          <main className="stage-grid review-changes">
+        {step === "analysis" && score && jd && (
+          <main className="stage-grid analysis-stage">
             <div className="stage-intro">
-              <h1 tabIndex={-1} className="stage-title">Review suggested changes</h1>
-              <p className="mt-3 text-muted">Accept, reject, or edit each suggestion. Unreviewed changes keep their original wording.</p>
+              <h1 tabIndex={-1} className="stage-title">Compare your resume with the job</h1>
+              <p className="mt-3 text-muted">See what matches and which required skills need your review.</p>
+            </div>
+            <div className="intake-desk evidence-desk">
+              <section className="intake-cell">
+                <h2 className="pane-heading"><FileText size={20} aria-hidden="true" /> Resume</h2>
+                <p className="mt-4 font-semibold">{fileName}</p>
+                <h3 className="mt-6 font-semibold">Skills from your resume</h3>
+                <p className="mt-2 text-muted">{resume?.skills.join(", ") || "ResumeFit found no skills section."}</p>
+              </section>
+              <section className="intake-cell">
+                <h2 className="pane-heading"><ClipboardList size={20} aria-hidden="true" /> Job description</h2>
+                <h3 className="mt-4 font-semibold">Required skills</h3>
+                <p className="mt-2 text-muted">{jd.requiredSkills.join(", ") || "ResumeFit found no required skills."}</p>
+                <details className="mt-4 text-sm">
+                  <summary>Read the job description</summary>
+                  <p className="posting-text">{jdText}</p>
+                </details>
+              </section>
             </div>
             <aside className="side-rail space-y-6" aria-label="Match analysis">
               <section>
@@ -487,14 +568,14 @@ export default function Home() {
                     <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2">
                       <dt>{label}</dt>
                       <dd className="tabular-nums font-medium">{formatPercent.format(value / 100)}</dd>
-                      <dd className="col-span-2 text-xs text-muted">{formatPercent.format(weight / 100)} of total score</dd>
-                      <dd className="col-span-2 mt-1 h-1.5 rounded-pill bg-accent-soft" aria-hidden="true">
-                        <div data-score-bar className="h-1.5 rounded-pill bg-accent" style={{ width: `${value}%` }} />
+                      <dd className="col-span-2 text-sm text-muted">{formatPercent.format(weight / 100)} of total score</dd>
+                      <dd className="col-span-2 mt-1" aria-hidden="true">
+                        <meter className="score-meter" min={0} max={100} value={value} />
                       </dd>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-4 text-xs text-muted">
+                <p className="mt-4 text-sm text-muted">
                   Your resume indicates {score.resumeSeniority} seniority.{" "}
                   {jd.seniority ? `The posting asks for ${jd.seniority} seniority.` : "The posting gives no seniority level."}
                 </p>
@@ -523,32 +604,25 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-3 text-xs text-muted">
+                  <p className="mt-3 text-sm text-muted">
                     Confirm only skills you have. ResumeFit can include them in your tailored resume.
                   </p>
                 </section>
               )}
 
-              {rewrite.rejected.length > 0 && (
-                <section>
-                  <h2 className="font-semibold text-ink">Suggestions that failed validation ({formatNumber.format(rewrite.rejected.length)})</h2>
-                  <ul className="mt-2 space-y-2 text-sm text-ink">
-                    {rewrite.rejected.map((r, i) => (
-                      <li key={i}>
-                        <span className="line-through opacity-70">{r.change.revised}</span>
-                        <span className="block text-xs">{r.violations.join(" ")}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              <p className="text-sm text-muted">
-                {rewrite.engine === "llm" ? "Groq generated these suggestions." : "ResumeFit used its built-in rewrite rules."}
-                {rewrite.reorderNotes.map((n) => ` ${n}`).join("")}
-              </p>
+              {statusNotice}
+              {errorNotice}
+              <button type="button" disabled={!!busy} onClick={handleRewrite} className="primary-button w-full">Review suggested changes</button>
             </aside>
+          </main>
+        )}
 
+        {step === "diff" && score && jd && rewrite && (
+          <main className="stage-grid review-changes">
+            <div className="stage-intro">
+              <h1 tabIndex={-1} className="stage-title">Review suggested changes</h1>
+              <p className="mt-3 text-muted">Accept, reject, or edit each suggestion. Unreviewed changes keep their original wording.</p>
+            </div>
             <div className="diff-list min-w-0">
               <div className="decision-summary">
                 <h2 className="font-semibold">
@@ -568,22 +642,28 @@ export default function Home() {
                   const d = decisions[c.id];
                   const isEditing = openEditor === c.id;
                   return (
-                    <article data-stagger key={c.id} className="change-entry">
-                      <p className="text-xs font-medium text-muted">
+                    <article key={c.id} className="change-entry">
+                      <p className="text-sm font-medium text-muted">
                         {c.section === "experience" ? "Experience" : "Projects"}
                       </p>
                       <p className="mt-1 text-sm text-muted">{c.reason}</p>
-                      <div className="diff-columns mt-3 grid gap-3 text-sm">
+                      <div className="diff-columns mt-3 grid text-sm">
                         <div>
-                          <p className="text-xs font-medium text-ink">Before</p>
+                          <p className="text-sm font-medium text-ink">Original</p>
                           <p className="mt-1 leading-relaxed text-muted">{c.original}</p>
                         </div>
                         <div>
-                          <p className="text-xs font-medium text-ink">After</p>
+                          <p className="text-sm font-medium text-ink">Suggested</p>
                           {isEditing ? (
                             <textarea
                               ref={editorRef}
                               aria-label="Revised bullet"
+                              onKeyDown={(event) => {
+                                if (event.key === "Escape") {
+                                  setOpenEditor(null);
+                                  editButtonRef.current?.focus();
+                                }
+                              }}
                               value={editing[c.id] ?? c.revised}
                               onChange={(e) => setEditing((prev) => ({ ...prev, [c.id]: e.target.value }))}
                               rows={3}
@@ -613,7 +693,10 @@ export default function Home() {
                         </button>
                         <button
                           disabled={!!busy}
-                          onClick={() => setOpenEditor(isEditing ? null : c.id)}
+                          onClick={(event) => {
+                            editButtonRef.current = event.currentTarget;
+                            setOpenEditor(isEditing ? null : c.id);
+                          }}
                           className="secondary-button"
                           aria-expanded={isEditing}
                         >
@@ -632,28 +715,55 @@ export default function Home() {
                   disabled={!!busy}
                   className="primary-button"
                 >
-                  {acceptedCount > 0 ? "Apply changes and preview" : "Preview resume"}
+                  Preview resume
                 </button>
                 <button
                   disabled={!!busy}
-                  onClick={() => { setError(null); setStep("jd"); }}
+                  onClick={() => { setError(null); setStep("analysis"); }}
                   className="secondary-button"
                 >
-                  Back
+                  Back to analysis
                 </button>
               </div>
             </div>
+            <aside className="side-rail space-y-6" aria-label="Source documents">
+              <h2 className="pane-heading"><GitCompare size={20} aria-hidden="true" /> Source documents</h2>
+              <p className="text-sm text-muted">{fileName}</p>
+              <details className="text-sm">
+                <summary>Read the job description</summary>
+                <p className="posting-text">{jdText}</p>
+              </details>
+              {rewrite.rejected.length > 0 && (
+                <section>
+                  <h2 className="font-semibold text-ink">Suggestions that failed validation ({formatNumber.format(rewrite.rejected.length)})</h2>
+                  <ul className="mt-2 space-y-2 text-sm text-ink">
+                    {rewrite.rejected.map((r, i) => (
+                      <li key={i}>
+                        <span className="line-through opacity-70">{r.change.revised}</span>
+                        <span className="block text-sm">{r.violations.join(" ")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              <p className="text-sm text-muted">
+                {rewrite.engine === "llm" ? "Groq generated these suggestions." : "ResumeFit used its built-in rewrite rules."}
+                {rewrite.reorderNotes.map((n) => ` ${n}`).join("")}
+              </p>
+            </aside>
+
           </main>
         )}
 
         {step === "export" && resume && sessionId && (
           <main className="stage-grid">
-            <div>
+            <div className="stage-intro">
               <h1 tabIndex={-1} className="stage-title">Preview your tailored resume</h1>
               <p className="mt-3 text-muted">Review the document and see how an applicant tracking system (ATS) reads the PDF.</p>
-              <div className="preview-sheet mt-6">
-                <iframe title="Resume preview" srcDoc={previewHtml} className="preview-frame" sandbox="" />
-              </div>
+            </div>
+            <div className="preview-sheet">
+              <iframe title="Resume preview" srcDoc={previewHtml} className="preview-frame" sandbox="" />
             </div>
             <aside className="side-rail space-y-6">
               <section>
@@ -661,17 +771,23 @@ export default function Home() {
                 <div className="mt-4 space-y-2">
                   <a
                     href={`/api/export/pdf?sessionId=${sessionId}`}
+                    onClick={(event) => void downloadResume(event, "pdf")}
+                    aria-disabled={!!downloading}
                     className="primary-button w-full"
                   >
                     <Download aria-hidden="true" className="h-4 w-4" /> Download PDF
                   </a>
                   <a
                     href={`/api/export/docx?sessionId=${sessionId}`}
+                    onClick={(event) => void downloadResume(event, "docx")}
+                    aria-disabled={!!downloading}
                     className="secondary-button w-full"
                   >
                     <FileText aria-hidden="true" className="h-4 w-4" /> Download DOCX
                   </a>
                 </div>
+                {downloading && <p className="notice mt-3" role="status">Preparing your {downloading.toUpperCase()}…</p>}
+                {exportError && <p className="notice notice-error mt-3" role="alert">{exportError}</p>}
               </section>
               <section>
                 <h2 className="flex items-center gap-2 font-semibold">
@@ -680,20 +796,22 @@ export default function Home() {
                 {ats ? (
                   <>
                     <p className="mt-2 text-sm text-muted">
-                      {ats.passed ? "All checks passed." : "Some checks need attention."} PDF length:{" "}
+                      {ats.passed ? "All formatting checks passed." : "Some formatting checks need attention."} PDF length:{" "}
                       {formatNumber.format(ats.pages)} {ats.pages === 1 ? "page" : "pages"}.
                     </p>
                     <ul className="mt-4 space-y-3 text-sm">
-                      {ats.items.map((item, i) => (
-                        <li data-stagger key={i} className="flex items-start gap-2">
+                      {ats.items.map((item) => (
+                        <li key={item.label} className="flex items-start gap-2">
                           {item.passed ? (
                             <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                          ) : isCoverageItem(item.label) ? (
+                            <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                           ) : (
                             <XCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                           )}
                           <span>
                             <span className="font-medium">{item.label}</span>
-                            <span className="sr-only">{item.passed ? " passed" : " failed"}</span>
+                            <span className="sr-only">{item.passed ? " passed" : isCoverageItem(item.label) ? " gap" : " failed"}</span>
                             <span className="block text-muted">{item.detail}</span>
                           </span>
                         </li>
@@ -721,9 +839,10 @@ export default function Home() {
                 )}
               </section>
               <button
-                disabled={!!busy}
+                disabled={!!busy || !!downloading}
                 onClick={() => {
                   setError(null);
+                  setExportError(null);
                   setStep("upload");
                   setResume(null);
                   setSessionId(null);
