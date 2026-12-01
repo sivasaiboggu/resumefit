@@ -76,6 +76,24 @@ export default function Home() {
   const [dragging, setDragging] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<"pdf" | "docx" | null>(null);
+  const [displayScore, setDisplayScore] = useState(0);
+
+  // The match score counts up once, 400ms, so the number reads as a result arriving.
+  // Under reduced motion the count lands on the first frame instead of animating.
+  useEffect(() => {
+    if (!score) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduced ? 0 : 400;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = duration === 0 ? 1 : Math.min((now - start) / duration, 1);
+      setDisplayScore(Math.round(score.total * progress));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [score]);
 
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
@@ -291,6 +309,7 @@ export default function Home() {
 
   return (
     <div className="workspace">
+      <a className="skip-link" href="#stage">Skip to content</a>
       <header className="masthead">
         <div className="wordmark">
           <span className="brand-mark"><ScanLine size={20} aria-hidden="true" /></span>
@@ -330,7 +349,7 @@ export default function Home() {
         }}
       />
 
-      <div ref={stageRef} className="stage">
+      <div ref={stageRef} className="stage" id="stage" tabIndex={-1}>
         {step === "upload" && (
           <main className="landing">
             <div className="landing-copy">
@@ -554,7 +573,7 @@ export default function Home() {
               <section>
                 <h2 className="font-semibold">Match score</h2>
                 <div className="mt-3 flex items-end gap-3">
-                  <span className="score-value">{formatNumber.format(score.total)}</span>
+                  <span className="score-value">{formatNumber.format(displayScore)}</span>
                   <span className="pb-1 text-sm text-muted">out of 100</span>
                 </div>
 
@@ -642,7 +661,7 @@ export default function Home() {
                   const d = decisions[c.id];
                   const isEditing = openEditor === c.id;
                   return (
-                    <article key={c.id} className="change-entry">
+                    <article key={c.id} className="change-entry" data-decision={d?.decision}>
                       <p className="text-sm font-medium text-muted">
                         {c.section === "experience" ? "Experience" : "Projects"}
                       </p>
@@ -799,7 +818,7 @@ export default function Home() {
                       {ats.passed ? "All formatting checks passed." : "Some formatting checks need attention."} PDF length:{" "}
                       {formatNumber.format(ats.pages)} {ats.pages === 1 ? "page" : "pages"}.
                     </p>
-                    <ul className="mt-4 space-y-3 text-sm">
+                    <ul className="ats-list mt-4 space-y-3 text-sm">
                       {ats.items.map((item) => (
                         <li key={item.label} className="flex items-start gap-2">
                           {item.passed ? (
