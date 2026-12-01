@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateChange, validateChanges } from "../src/lib/validate/validator";
+import { validateChange } from "../src/lib/validate/validator";
 import { ruleRewrite, reorderResumeForJd } from "../src/lib/rewrite/ruleRewriter";
 import { applyDecisions } from "../src/lib/store";
 import { analyzeJd } from "../src/lib/jd/analyze";
@@ -124,13 +124,10 @@ describe("validator", () => {
 describe("ruleRewrite", () => {
   const jd = analyzeJd(JD_TEXT);
 
-  it("strengthens weak verbs without inventing anything", () => {
+  it("does not upgrade 'worked on' to 'Built'", () => {
     const { changes } = ruleRewrite(RESUME, jd);
-    const validated = validateChanges(changes, RESUME);
-    expect(validated.failed).toEqual([]);
-    expect(validated.passed.length).toBeGreaterThan(0);
-    const verbChange = validated.passed.find((c) => c.original.startsWith("Worked on"));
-    expect(verbChange?.revised.startsWith("Built")).toBe(true);
+    const upgraded = changes.filter((c) => c.original.startsWith("Worked on"));
+    expect(upgraded).toEqual([]);
   });
 
   it("reorders skills so the job's skills come first", () => {

@@ -9,7 +9,9 @@ import type { JdAnalysis } from "../jd/analyze";
  * of words already in the source bullet:
  *
  * 1. Verb strengthening: a fixed, meaning-preserving map replaces weak
- *    leading verbs ("worked on" -> "Built").
+ *    leading verbs with verbs that say the same thing. A verb that does
+ *    not claim authorship or completion is never upgraded to one that
+ *    does, so "worked on" stays "worked on".
  * 2. Term canonicalisation: when the bullet names a skill by a synonym
  *    ("Google Gemini") and the JD uses the canonical form ("Gemini"),
  *    the bullet uses the JD's term. The synonym map is the authority.
@@ -20,11 +22,8 @@ import type { JdAnalysis } from "../jd/analyze";
  */
 
 const VERB_MAP: Array<[RegExp, string]> = [
-  [/^worked on\b/i, "Built"],
   [/^helped (with|build|develop)\b/i, "Contributed to"],
-  [/^was responsible for\b/i, "Owned"],
   [/^made\b/i, "Built"],
-  [/^did\b/i, "Delivered"],
   [/^created\b/i, "Built"],
   [/^involved in\b/i, "Contributed to"],
 ];
