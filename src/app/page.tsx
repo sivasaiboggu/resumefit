@@ -18,6 +18,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { motion, MotionConfig, type Variants } from "framer-motion";
 import type { Resume } from "@/lib/resume/schema";
 import type { JdAnalysis } from "@/lib/jd/analyze";
 import type { ScoreBreakdown } from "@/lib/score/score";
@@ -31,12 +32,50 @@ const formatPercent = new Intl.NumberFormat("en", { style: "percent", maximumFra
 
 const STEPS: Array<{ id: Step; label: string }> = [
   { id: "upload", label: "Upload" },
-  { id: "review", label: "Parsed resume" },
+  { id: "review", label: "Your resume" },
   { id: "jd", label: "Job description" },
-  { id: "analysis", label: "Match analysis" },
-  { id: "diff", label: "Changes" },
-  { id: "export", label: "Export" },
+  { id: "analysis", label: "How it fits" },
+  { id: "diff", label: "Suggested wording" },
+  { id: "export", label: "Download" },
 ];
+
+// Plain words for the seniority bands the score uses.
+const BAND_WORDS: Record<string, string> = {
+  intern: "intern level",
+  entry: "entry level",
+  junior: "junior level",
+  mid: "mid level",
+  senior: "senior level",
+  lead: "lead level",
+  staff: "staff level",
+};
+
+function bandWord(band: string) {
+  return BAND_WORDS[band] ?? band;
+}
+
+// One change at a time, 100ms apart, because the order is the reading order.
+const changeListVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+const changeItemVariants: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.23, 1, 0.32, 1] } },
+};
+
+// ATS items check in one at a time, because the order reports completion.
+const atsListVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+const atsItemVariants: Variants = {
+  hidden: { opacity: 0, y: 2 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" } },
+};
+
+// Score ring geometry: 132px ring, 6px stroke.
+const RING_CIRCUMFERENCE = 2 * Math.PI * 63;
 
 function isCoverageItem(label: string) {
   return label === "Job description keywords present" || label === "Required JD skills present";
@@ -164,7 +203,7 @@ export default function Home() {
     setJd(null);
     setAts(null);
     setPreviewHtml("");
-    setBusy("Analyzing the job description…");
+    setBusy("Reading the job posting…");
     try {
       const data = await postJson<{ jd: JdAnalysis; score: ScoreBreakdown }>("/api/analyze", {
         sessionId,
@@ -189,7 +228,7 @@ export default function Home() {
       return;
     }
     setError(null);
-    setBusy("Preparing suggested edits…");
+    setBusy("Preparing suggested wording…");
     try {
       const rw = await postJson<{ status: string; rewrite?: RewriteOutcome; score?: ScoreBreakdown; jd?: JdAnalysis }>(
         "/api/rewrite",
@@ -225,7 +264,7 @@ export default function Home() {
       setStep("diff");
     } catch (e) {
       const message = e instanceof Error ? e.message : "ResumeFit couldn’t prepare suggestions.";
-      setError(`${message} Select Review suggested changes to retry.`);
+      setError(`${message} Select See suggested wording to retry.`);
     } finally {
       setBusy(null);
     }
@@ -308,6 +347,7 @@ export default function Home() {
   );
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="workspace">
       <a className="skip-link" href="#stage">Skip to content</a>
       <header className="masthead">
@@ -396,6 +436,15 @@ export default function Home() {
               </section>
             </div>
             <p className="privacy-note"><ShieldCheck size={17} aria-hidden="true" /><span>ResumeFit stores sessions on this machine. If you enable Groq, ResumeFit sends it resume and job text.</span></p>
+            {busy && (
+              <div className="skeleton-sheet" aria-hidden="true">
+                <div className="skeleton-line skeleton-title" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line" />
+              </div>
+            )}
           </main>
         )}
 
@@ -502,7 +551,7 @@ export default function Home() {
         {step === "jd" && (
           <main className="form-stage">
             <h1 tabIndex={-1} className="stage-title">Paste the job description</h1>
-            <p className="mt-3 text-muted">Paste the full posting to compare skills, keywords, and seniority.</p>
+            <p className="mt-3 text-muted">Paste the full posting so ResumeFit can compare it with your resume.</p>
             <div className="intake-desk mt-6">
               <section className="intake-cell">
                 <h2 className="pane-heading"><FileText size={20} aria-hidden="true" /> Your resume</h2>
@@ -533,14 +582,14 @@ export default function Home() {
                 disabled={jdText.trim().length < 50 || !!busy}
                 className="primary-button"
               >
-                Analyze match
+                See how it fits
               </button>
               <button
                 disabled={!!busy}
                 onClick={() => { setError(null); setStep("review"); }}
                 className="secondary-button"
               >
-                Back to parsed resume
+                Back to your resume
               </button>
             </div>
           </main>
@@ -569,25 +618,45 @@ export default function Home() {
                 </details>
               </section>
             </div>
-            <aside className="side-rail space-y-6" aria-label="Match analysis">
+            <aside className="side-rail space-y-6" aria-label="How it fits">
               <section>
-                <h2 className="font-semibold">Match score</h2>
-                <div className="mt-3 flex items-end gap-3">
-                  <span className="score-value">{formatNumber.format(displayScore)}</span>
-                  <span className="pb-1 text-sm text-muted">out of 100</span>
+                <h2 className="font-semibold">How well this fits the job</h2>
+                <div className="mt-3 flex items-center gap-4">
+                  <div className="score-ring">
+                    <svg viewBox="0 0 132 132" aria-hidden="true">
+                      <circle className="score-ring-track" cx="66" cy="66" r="63" />
+                      <motion.circle
+                        className="score-ring-value"
+                        cx="66"
+                        cy="66"
+                        r="63"
+                        strokeDasharray={RING_CIRCUMFERENCE}
+                        initial={{ strokeDashoffset: RING_CIRCUMFERENCE }}
+                        animate={{ strokeDashoffset: RING_CIRCUMFERENCE * (1 - displayScore / 100) }}
+                        transition={{ duration: 0.4, ease: "easeOut" }}
+                      />
+                    </svg>
+                    <span className="score-value">{formatNumber.format(displayScore)}</span>
+                  </div>
+                  <span className="text-sm text-muted">out of 100</span>
                 </div>
+                <p className="mt-3 text-sm text-muted">
+                  {score.missingRequired.length > 0
+                    ? "Confirm the skills you have below to raise this number."
+                    : "This number rises when more of the posting matches your resume."}
+                </p>
 
                 <dl className="mt-4 space-y-3 text-sm">
                   {([
                     ["Required skills", score.requiredSkillCoverage, 45],
                     ["Preferred skills", score.preferredSkillCoverage, 25],
-                    ["Keyword coverage", score.keywordCoverage, 20],
-                    ["Seniority match", score.seniorityMatch, 10],
+                    ["Words from the posting", score.keywordCoverage, 20],
+                    ["Level match", score.seniorityMatch, 10],
                   ] as const).map(([label, value, weight]) => (
                     <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2">
                       <dt>{label}</dt>
                       <dd className="tabular-nums font-medium">{formatPercent.format(value / 100)}</dd>
-                      <dd className="col-span-2 text-sm text-muted">{formatPercent.format(weight / 100)} of total score</dd>
+                      <dd className="col-span-2 text-sm text-muted">{formatPercent.format(weight / 100)} of the total</dd>
                       <dd className="col-span-2 mt-1" aria-hidden="true">
                         <meter className="score-meter" min={0} max={100} value={value} />
                       </dd>
@@ -595,14 +664,14 @@ export default function Home() {
                   ))}
                 </dl>
                 <p className="mt-4 text-sm text-muted">
-                  Your resume indicates {score.resumeSeniority} seniority.{" "}
-                  {jd.seniority ? `The posting asks for ${jd.seniority} seniority.` : "The posting gives no seniority level."}
+                  Your resume reads at {bandWord(score.resumeSeniority)}.{" "}
+                  {jd.seniority ? `The posting asks for ${bandWord(jd.seniority)}.` : "The posting gives no level."}
                 </p>
               </section>
 
               {score.missingRequired.length > 0 && (
                 <section>
-                  <h2 className="font-semibold text-ink">Required skills to confirm</h2>
+                  <h2 className="font-semibold text-ink">Skills to confirm</h2>
                   <ul className="mt-2 space-y-1.5 text-sm text-ink">
                     {score.missingRequired.map((s) => (
                       <li key={s} className="flex flex-wrap items-center justify-between gap-2">
@@ -631,7 +700,7 @@ export default function Home() {
 
               {statusNotice}
               {errorNotice}
-              <button type="button" disabled={!!busy} onClick={handleRewrite} className="primary-button w-full">Review suggested changes</button>
+              <button type="button" disabled={!!busy} onClick={handleRewrite} className="primary-button w-full">See suggested wording</button>
             </aside>
           </main>
         )}
@@ -639,29 +708,29 @@ export default function Home() {
         {step === "diff" && score && jd && rewrite && (
           <main className="stage-grid review-changes">
             <div className="stage-intro">
-              <h1 tabIndex={-1} className="stage-title">Review suggested changes</h1>
+              <h1 tabIndex={-1} className="stage-title">Suggested wording</h1>
               <p className="mt-3 text-muted">Accept, reject, or edit each suggestion. Unreviewed changes keep their original wording.</p>
             </div>
             <div className="diff-list min-w-0">
               <div className="decision-summary">
                 <h2 className="font-semibold">
-                  {formatNumber.format(rewrite.changes.length)} proposed {rewrite.changes.length === 1 ? "change" : "changes"}
+                  {formatNumber.format(rewrite.changes.length)} suggested {rewrite.changes.length === 1 ? "change" : "changes"}
                 </h2>
                 <p className="text-sm text-muted tabular-nums" role="status">
                   {formatNumber.format(acceptedCount)} accepted, {formatNumber.format(rejectedCount)} rejected
                 </p>
               </div>
-              <div className="mt-5 space-y-6">
+              <motion.div className="mt-5 space-y-6" variants={changeListVariants} initial="hidden" animate="visible">
                 {rewrite.changes.length === 0 && (
                   <p className="text-sm text-muted">
-                    ResumeFit found no edits to suggest. Continue to the preview to review your resume.
+                    Nothing to suggest here. Continue to the preview to check your resume.
                   </p>
                 )}
                 {rewrite.changes.map((c) => {
                   const d = decisions[c.id];
                   const isEditing = openEditor === c.id;
                   return (
-                    <article key={c.id} className="change-entry" data-decision={d?.decision}>
+                    <motion.article key={c.id} className="change-entry" data-decision={d?.decision} variants={changeItemVariants}>
                       <p className="text-sm font-medium text-muted">
                         {c.section === "experience" ? "Experience" : "Projects"}
                       </p>
@@ -722,10 +791,10 @@ export default function Home() {
                           <Pencil aria-hidden="true" className="h-4 w-4" /> {isEditing ? "Finish editing" : "Edit"}
                         </button>
                       </div>
-                    </article>
+                    </motion.article>
                   );
                 })}
-              </div>
+              </motion.div>
               {statusNotice}
               {errorNotice}
               <div className="mt-6 flex flex-wrap gap-3">
@@ -741,7 +810,7 @@ export default function Home() {
                   onClick={() => { setError(null); setStep("analysis"); }}
                   className="secondary-button"
                 >
-                  Back to analysis
+                  Back to how it fits
                 </button>
               </div>
             </div>
@@ -754,7 +823,7 @@ export default function Home() {
               </details>
               {rewrite.rejected.length > 0 && (
                 <section>
-                  <h2 className="font-semibold text-ink">Suggestions that failed validation ({formatNumber.format(rewrite.rejected.length)})</h2>
+                  <h2 className="font-semibold text-ink">Suggestions held back ({formatNumber.format(rewrite.rejected.length)})</h2>
                   <ul className="mt-2 space-y-2 text-sm text-ink">
                     {rewrite.rejected.map((r, i) => (
                       <li key={i}>
@@ -767,7 +836,7 @@ export default function Home() {
               )}
 
               <p className="text-sm text-muted">
-                {rewrite.engine === "llm" ? "Groq generated these suggestions." : "ResumeFit used its built-in rewrite rules."}
+                {rewrite.engine === "llm" ? "These suggestions were drafted from your resume." : "These suggestions follow ResumeFit's own wording rules."}
                 {rewrite.reorderNotes.map((n) => ` ${n}`).join("")}
               </p>
             </aside>
@@ -786,7 +855,7 @@ export default function Home() {
             </div>
             <aside className="side-rail space-y-6">
               <section>
-                <h2 className="font-semibold">Export</h2>
+                <h2 className="font-semibold">Download</h2>
                 <div className="mt-4 space-y-2">
                   <a
                     href={`/api/export/pdf?sessionId=${sessionId}`}
@@ -818,9 +887,9 @@ export default function Home() {
                       {ats.passed ? "All formatting checks passed." : "Some formatting checks need attention."} PDF length:{" "}
                       {formatNumber.format(ats.pages)} {ats.pages === 1 ? "page" : "pages"}.
                     </p>
-                    <ul className="ats-list mt-4 space-y-3 text-sm">
+                    <motion.ul className="ats-list mt-4 space-y-3 text-sm" variants={atsListVariants} initial="hidden" animate="visible">
                       {ats.items.map((item) => (
-                        <li key={item.label} className="flex items-start gap-2">
+                        <motion.li key={item.label} className="flex items-start gap-2" variants={atsItemVariants}>
                           {item.passed ? (
                             <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                           ) : isCoverageItem(item.label) ? (
@@ -833,9 +902,9 @@ export default function Home() {
                             <span className="sr-only">{item.passed ? " passed" : isCoverageItem(item.label) ? " gap" : " failed"}</span>
                             <span className="block text-muted">{item.detail}</span>
                           </span>
-                        </li>
+                        </motion.li>
                       ))}
-                    </ul>
+                    </motion.ul>
                   </>
                 ) : (
                   <div className="mt-3 text-sm text-muted">
@@ -881,10 +950,9 @@ export default function Home() {
                 Tailor another resume
               </button>
               <details className="text-sm text-muted">
-                <summary className="cursor-pointer font-medium text-ink">See how ResumeFit calculates the score</summary>
+                <summary className="cursor-pointer font-medium text-ink">See how the number is worked out</summary>
                 <p className="mt-2 leading-relaxed">
-                  Score = 0.45 × required-skill coverage + 0.25 × preferred-skill coverage + 0.20 × keyword
-                  coverage + 0.10 × seniority match. Each part ranges from 0 to 100. The match breakdown shows each part.
+                  The number comes from four parts. Required skills count for 45, preferred skills for 25, words from the posting for 20, and level for 10. Each part runs from 0 to 100. The fit screen shows each part.
                 </p>
               </details>
             </aside>
@@ -893,5 +961,6 @@ export default function Home() {
 
       </div>
     </div>
+    </MotionConfig>
   );
 }
