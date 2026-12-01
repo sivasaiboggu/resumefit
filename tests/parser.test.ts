@@ -93,6 +93,17 @@ it("keeps a formatted phone number in the header", () => {
   expect(parseResumeText("PRIYA NAIR\nPhone: (415) 555-0132\nSkills\nPython").basics.phone).toBe("(415) 555-0132");
 });
 
+it("does not repeat the degree in the education line", () => {
+  const resume = parseResumeText([
+    "SIVASAI BOGGU",
+    "Education",
+    "Indian Institute of Information Technology Kottayam | Bachelor of Technology in Computer Science, 2023 – 2027 | CGPA: 7.73",
+  ].join("\n"));
+  expect(resume.education).toHaveLength(1);
+  expect(resume.education[0].studyType).toBe("Bachelor of Technology");
+  expect(resume.education[0].area).toBe("Computer Science");
+});
+
 it("assigns separated achievements by project technology, independent of personal project names", () => {
   const resume = parseResumeText([
     "PRIYA NAIR", "Projects", "AuditMind | Java", "Document Tool | Python",

@@ -159,10 +159,19 @@ function parseEducation(lines: string[]): Resume["education"] {
     .replace(/\|/g, " ")
     .replace(/,\s*$/, "")
     .trim();
+  // Split "Bachelor of Technology in Computer Science" into the level
+  // (studyType) and the field (area). The old strip regex used [^in]*,
+  // which can never cross the "n" in "Technology" or the "i" in
+  // "Engineering", so area came back as the whole degree and the
+  // renderer printed it twice ("... in ...").
+  const inSplit = degreeText.match(/^(.*?)\s+in\s+(.+)$/i);
+  const commaSplit = !inSplit && degreeText.match(/^B\.?Tech,?\s+(.+)$/i);
+  const studyType = inSplit ? inSplit[1].trim() : commaSplit ? "BTech" : degreeText;
+  const area = inSplit ? inSplit[2].trim() : commaSplit ? commaSplit[1].trim() : undefined;
   items.push({
     institution,
-    area: degreeText.replace(/^(Bachelor|Master)[^in]*in\s+/i, "").replace(/^BTech,?\s*/i, "").replace(/,\s*$/, "").trim() || undefined,
-    studyType: degreeText || undefined,
+    area: area || undefined,
+    studyType: studyType || undefined,
     startDate: range?.start,
     endDate: range?.end,
     score: scoreLine ?? undefined,

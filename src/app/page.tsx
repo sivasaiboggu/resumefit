@@ -54,24 +54,24 @@ function bandWord(band: string) {
   return BAND_WORDS[band] ?? band;
 }
 
-// One change at a time, 100ms apart, because the order is the reading order.
+// One change at a time, 50ms apart, because the order is the reading order.
 const changeListVariants: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.1 } },
+  visible: { transition: { staggerChildren: 0.05 } },
 };
 const changeItemVariants: Variants = {
   hidden: { opacity: 0, y: 8 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.23, 1, 0.32, 1] } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } },
 };
 
 // ATS items check in one at a time, because the order reports completion.
 const atsListVariants: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.1 } },
+  visible: { transition: { staggerChildren: 0.05 } },
 };
 const atsItemVariants: Variants = {
   hidden: { opacity: 0, y: 2 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } },
 };
 
 // Score ring geometry: 132px ring, 6px stroke.
@@ -352,7 +352,7 @@ export default function Home() {
       <a className="skip-link" href="#stage">Skip to content</a>
       <header className="masthead">
         <div className="wordmark">
-          <span className="brand-mark"><ScanLine size={20} aria-hidden="true" /></span>
+          <span className="brand-mark"><ScanLine size={18} aria-hidden="true" /></span>
           ResumeFit
         </div>
         <p>Resume tailoring workbench</p>
@@ -399,7 +399,7 @@ export default function Home() {
             <div className="intake-desk">
               <section className="intake-cell" aria-labelledby="upload-title">
                 <div className="pane-heading">
-                  <FileText size={20} aria-hidden="true" />
+                  <FileText size={18} aria-hidden="true" />
                   <h2 id="upload-title">Your resume</h2>
                 </div>
                 <div className="dropzone" data-dragging={dragging} onDragOver={(event) => {
@@ -413,7 +413,7 @@ export default function Home() {
                   const file = event.dataTransfer.files[0];
                   if (file) void handleUpload(file);
                 }}>
-                  <Upload size={26} aria-hidden="true" />
+                  <Upload size={18} aria-hidden="true" />
                   <p>Drop your resume here</p>
                   <p id="upload-help">Text-based PDF or DOCX, up to 5 MB.</p>
                   <button type="button" disabled={!!busy} onClick={() => fileRef.current?.click()} className="primary-button" aria-describedby={error ? "upload-help stage-error" : "upload-help"}>
@@ -426,16 +426,16 @@ export default function Home() {
               </section>
               <section className="intake-cell posting-slot" aria-labelledby="posting-title">
                 <div className="pane-heading">
-                  <ClipboardList size={20} aria-hidden="true" />
+                  <ClipboardList size={18} aria-hidden="true" />
                   <h2 id="posting-title">Job description</h2>
                 </div>
                 <div className="waiting-source">
-                  <AlignLeft size={26} aria-hidden="true" />
+                  <AlignLeft size={18} aria-hidden="true" />
                   <p>Paste the job posting after reviewing your resume.</p>
                 </div>
               </section>
             </div>
-            <p className="privacy-note"><ShieldCheck size={17} aria-hidden="true" /><span>ResumeFit stores sessions on this machine. If you enable Groq, ResumeFit sends it resume and job text.</span></p>
+            <p className="privacy-note"><ShieldCheck size={18} aria-hidden="true" /><span>ResumeFit stores sessions on this machine. If you enable Groq, ResumeFit sends it resume and job text.</span></p>
             {busy && (
               <div className="skeleton-sheet" aria-hidden="true">
                 <div className="skeleton-line skeleton-title" />
@@ -554,12 +554,12 @@ export default function Home() {
             <p className="mt-3 text-muted">Paste the full posting so ResumeFit can compare it with your resume.</p>
             <div className="intake-desk mt-6">
               <section className="intake-cell">
-                <h2 className="pane-heading"><FileText size={20} aria-hidden="true" /> Your resume</h2>
+                <h2 className="pane-heading"><FileText size={18} aria-hidden="true" /> Your resume</h2>
                 <p className="mt-4 font-semibold">{fileName}</p>
                 {resume?.summary && <p className="mt-2 text-muted">{resume.summary}</p>}
               </section>
               <section className="intake-cell">
-                <label htmlFor="job-description" className="pane-heading"><ClipboardList size={20} aria-hidden="true" /> Job description</label>
+                <label htmlFor="job-description" className="pane-heading"><ClipboardList size={18} aria-hidden="true" /> Job description</label>
                 <textarea
                   id="job-description"
                   value={jdText}
@@ -603,13 +603,13 @@ export default function Home() {
             </div>
             <div className="intake-desk evidence-desk">
               <section className="intake-cell">
-                <h2 className="pane-heading"><FileText size={20} aria-hidden="true" /> Resume</h2>
+                <h2 className="pane-heading"><FileText size={18} aria-hidden="true" /> Resume</h2>
                 <p className="mt-4 font-semibold">{fileName}</p>
                 <h3 className="mt-6 font-semibold">Skills from your resume</h3>
                 <p className="mt-2 text-muted">{resume?.skills.join(", ") || "ResumeFit found no skills section."}</p>
               </section>
               <section className="intake-cell">
-                <h2 className="pane-heading"><ClipboardList size={20} aria-hidden="true" /> Job description</h2>
+                <h2 className="pane-heading"><ClipboardList size={18} aria-hidden="true" /> Job description</h2>
                 <h3 className="mt-4 font-semibold">Required skills</h3>
                 <p className="mt-2 text-muted">{jd.requiredSkills.join(", ") || "ResumeFit found no required skills."}</p>
                 <details className="mt-4 text-sm">
@@ -618,7 +618,7 @@ export default function Home() {
                 </details>
               </section>
             </div>
-            <aside className="side-rail space-y-6" aria-label="How it fits">
+            <aside className="side-rail rail-sections" aria-label="How it fits">
               <section>
                 <h2 className="font-semibold">How well this fits the job</h2>
                 <div className="mt-3 flex items-center gap-4">
@@ -633,7 +633,7 @@ export default function Home() {
                         strokeDasharray={RING_CIRCUMFERENCE}
                         initial={{ strokeDashoffset: RING_CIRCUMFERENCE }}
                         animate={{ strokeDashoffset: RING_CIRCUMFERENCE * (1 - displayScore / 100) }}
-                        transition={{ duration: 0.4, ease: "easeOut" }}
+                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                       />
                     </svg>
                     <span className="score-value">{formatNumber.format(displayScore)}</span>
@@ -716,16 +716,20 @@ export default function Home() {
                 <h2 className="font-semibold">
                   {formatNumber.format(rewrite.changes.length)} suggested {rewrite.changes.length === 1 ? "change" : "changes"}
                 </h2>
-                <p className="text-sm text-muted tabular-nums" role="status">
-                  {formatNumber.format(acceptedCount)} accepted, {formatNumber.format(rejectedCount)} rejected
-                </p>
+                {rewrite.changes.length > 0 && (
+                  <p className="text-sm text-muted tabular-nums" role="status">
+                    {formatNumber.format(acceptedCount)} accepted, {formatNumber.format(rejectedCount)} rejected
+                  </p>
+                )}
               </div>
-              <motion.div className="mt-5 space-y-6" variants={changeListVariants} initial="hidden" animate="visible">
-                {rewrite.changes.length === 0 && (
+              {rewrite.changes.length === 0 ? (
+                <div className="empty-sheet mt-5">
                   <p className="text-sm text-muted">
                     Nothing to suggest here. Continue to the preview to check your resume.
                   </p>
-                )}
+                </div>
+              ) : (
+              <motion.div className="mt-5 space-y-6" variants={changeListVariants} initial="hidden" animate="visible">
                 {rewrite.changes.map((c) => {
                   const d = decisions[c.id];
                   const isEditing = openEditor === c.id;
@@ -769,7 +773,7 @@ export default function Home() {
                           onClick={() => setDecisions((prev) => ({ ...prev, [c.id]: { decision: "accept" } }))}
                           className="secondary-button"
                         >
-                          <Check aria-hidden="true" className="h-4 w-4" /> Accept
+                          <Check aria-hidden="true" className="h-[18px] w-[18px]" /> Accept
                         </button>
                         <button
                           disabled={!!busy}
@@ -777,7 +781,7 @@ export default function Home() {
                           onClick={() => setDecisions((prev) => ({ ...prev, [c.id]: { decision: "reject" } }))}
                           className="secondary-button"
                         >
-                          <X aria-hidden="true" className="h-4 w-4" /> Reject
+                          <X aria-hidden="true" className="h-[18px] w-[18px]" /> Reject
                         </button>
                         <button
                           disabled={!!busy}
@@ -788,13 +792,14 @@ export default function Home() {
                           className="secondary-button"
                           aria-expanded={isEditing}
                         >
-                          <Pencil aria-hidden="true" className="h-4 w-4" /> {isEditing ? "Finish editing" : "Edit"}
+                          <Pencil aria-hidden="true" className="h-[18px] w-[18px]" /> {isEditing ? "Finish editing" : "Edit"}
                         </button>
                       </div>
                     </motion.article>
                   );
                 })}
               </motion.div>
+              )}
               {statusNotice}
               {errorNotice}
               <div className="mt-6 flex flex-wrap gap-3">
@@ -814,8 +819,8 @@ export default function Home() {
                 </button>
               </div>
             </div>
-            <aside className="side-rail space-y-6" aria-label="Source documents">
-              <h2 className="pane-heading"><GitCompare size={20} aria-hidden="true" /> Source documents</h2>
+            <aside className="side-rail rail-sections" aria-label="Source documents">
+              <h2 className="pane-heading"><GitCompare size={18} aria-hidden="true" /> Source documents</h2>
               <p className="text-sm text-muted">{fileName}</p>
               <details className="text-sm">
                 <summary>Read the job description</summary>
@@ -853,7 +858,7 @@ export default function Home() {
             <div className="preview-sheet">
               <iframe title="Resume preview" srcDoc={previewHtml} className="preview-frame" sandbox="" />
             </div>
-            <aside className="side-rail space-y-6">
+            <aside className="side-rail rail-sections">
               <section>
                 <h2 className="font-semibold">Download</h2>
                 <div className="mt-4 space-y-2">
@@ -863,7 +868,7 @@ export default function Home() {
                     aria-disabled={!!downloading}
                     className="primary-button w-full"
                   >
-                    <Download aria-hidden="true" className="h-4 w-4" /> Download PDF
+                    <Download aria-hidden="true" className="h-[18px] w-[18px]" /> Download PDF
                   </a>
                   <a
                     href={`/api/export/docx?sessionId=${sessionId}`}
@@ -871,7 +876,7 @@ export default function Home() {
                     aria-disabled={!!downloading}
                     className="secondary-button w-full"
                   >
-                    <FileText aria-hidden="true" className="h-4 w-4" /> Download DOCX
+                    <FileText aria-hidden="true" className="h-[18px] w-[18px]" /> Download DOCX
                   </a>
                 </div>
                 {downloading && <p className="notice mt-3" role="status">Preparing your {downloading.toUpperCase()}…</p>}
@@ -891,11 +896,11 @@ export default function Home() {
                       {ats.items.map((item) => (
                         <motion.li key={item.label} className="flex items-start gap-2" variants={atsItemVariants}>
                           {item.passed ? (
-                            <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                            <CheckCircle2 aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent" />
                           ) : isCoverageItem(item.label) ? (
-                            <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+                            <Info aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink" />
                           ) : (
-                            <XCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+                            <XCircle aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink" />
                           )}
                           <span>
                             <span className="font-medium">{item.label}</span>
