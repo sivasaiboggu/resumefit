@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, Fragment, type CSSProperties } from "react";
 import {
   Check,
@@ -19,6 +20,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { motion, MotionConfig, type Variants } from "framer-motion";
+import ProofLinesCanvas from "@/components/ProofLinesCanvas";
+import ProofSheetScroll from "@/components/ProofSheetScroll";
 import type { Resume } from "@/lib/resume/schema";
 import type { JdAnalysis } from "@/lib/jd/analyze";
 import type { ScoreBreakdown } from "@/lib/score/score";
@@ -372,7 +375,10 @@ export default function Home() {
           <span className="brand-mark"><ScanLine size={18} aria-hidden="true" /></span>
           ResumeFit
         </div>
-        <p>Resume tailoring workbench</p>
+        <div className="masthead-right">
+          <p>Resume tailoring workbench</p>
+          <Link href="/about">About</Link>
+        </div>
       </header>
 
       <nav className="progress" aria-label="Resume workflow">
@@ -393,6 +399,11 @@ export default function Home() {
             </li>
           ))}
         </ol>
+        <span
+          className="progress-thread"
+          style={{ transform: `scaleX(${stepIndex / (STEPS.length - 1)})` }}
+          aria-hidden="true"
+        />
       </nav>
 
       <input
@@ -410,77 +421,87 @@ export default function Home() {
         {step === "upload" && (
           <main className="landing">
             <div className="landing-hero">
-              <div className="landing-copy">
-                <h1 tabIndex={-1}>
-                  {HERO_WORDS.map((word, index) => (
-                    <Fragment key={word}>
-                      {index > 0 ? " " : null}
-                      <span className="hero-word" style={{ "--i": index } as CSSProperties}>
-                        <span>{word}</span>
-                      </span>
-                    </Fragment>
-                  ))}
-                </h1>
-                <p>Compare your resume with a job posting before choosing edits.</p>
-              </div>
-              <figure className="arch-frame" role="img" aria-label="A print shop counter in daylight: a fresh proof sheet, a red thread, a steel ruler and a sprig of pink cosmos inside a tall arch">
-                <svg viewBox="0 0 400 520" aria-hidden="true">
-                  <defs>
-                    <clipPath id="arch-clip">
-                      <path d="M44 500 L44 232 Q44 122 200 62 Q356 122 356 232 L356 500 Z" />
-                    </clipPath>
-                  </defs>
-                  <rect width="400" height="520" fill="#f4ecda" />
-                  <g clipPath="url(#arch-clip)">
-                    <rect x="44" y="62" width="312" height="438" fill="#f1e7ce" />
-                    <rect x="44" y="372" width="312" height="128" fill="#e7d9b8" />
-                    <line x1="44" y1="372" x2="356" y2="372" stroke="#211e1a" strokeWidth="1" />
-                    <g transform="rotate(-2 200 316)">
-                      <rect x="120" y="250" width="160" height="132" fill="#fffdf6" stroke="#d8cdb2" />
-                      <rect x="134" y="266" width="90" height="5" fill="#211e1a" opacity="0.8" />
-                      <rect x="134" y="278" width="24" height="3" fill="#9b2c2c" />
-                      <rect x="134" y="290" width="132" height="3" fill="#211e1a" opacity="0.45" />
-                      <rect x="134" y="300" width="132" height="3" fill="#211e1a" opacity="0.45" />
-                      <rect x="134" y="310" width="120" height="3" fill="#211e1a" opacity="0.45" />
-                      <rect x="134" y="320" width="132" height="3" fill="#211e1a" opacity="0.45" />
-                      <rect x="134" y="330" width="96" height="3" fill="#211e1a" opacity="0.45" />
-                    </g>
-                    <path className="arch-thread" pathLength={1} d="M60 428 C110 408 160 446 215 424 S320 442 344 420" fill="none" stroke="#9b2c2c" strokeWidth="2.5" strokeLinecap="round" />
-                    <g>
-                      <rect x="62" y="414" width="28" height="22" fill="#211e1a" />
-                      <rect x="70" y="406" width="12" height="8" fill="#211e1a" />
-                      <rect x="66" y="418" width="20" height="2" fill="#fbf8f1" opacity="0.55" />
-                    </g>
-                    <g>
-                      <rect x="296" y="416" width="28" height="16" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
-                      <line x1="296" y1="420" x2="324" y2="420" stroke="#9b2c2c" strokeWidth="1.5" />
-                      <line x1="296" y1="424" x2="324" y2="424" stroke="#9b2c2c" strokeWidth="1.5" />
-                      <line x1="296" y1="428" x2="324" y2="428" stroke="#9b2c2c" strokeWidth="1.5" />
-                    </g>
-                    <g transform="rotate(4 290 468)">
-                      <rect x="232" y="458" width="116" height="20" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
-                      {Array.from({ length: 14 }, (_, i) => (
-                        <line key={i} x1={240 + i * 8} y1="458" x2={240 + i * 8} y2={i % 5 === 0 ? 468 : 464} stroke="#211e1a" strokeOpacity="0.5" strokeWidth="1" />
-                      ))}
-                    </g>
-                    <path d="M352 500 C348 452 360 428 350 396" fill="none" stroke="#6e675c" strokeWidth="2" />
-                    <ellipse cx="342" cy="452" rx="10" ry="4" fill="#6e675c" opacity="0.7" transform="rotate(-30 342 452)" />
-                    <ellipse cx="360" cy="470" rx="8" ry="3.5" fill="#6e675c" opacity="0.7" transform="rotate(25 360 470)" />
-                    {[0, 72, 144, 216, 288].map((angle) => (
-                      <ellipse key={angle} cx="350" cy="373" rx="6" ry="11" fill="#d48a97" transform={`rotate(${angle} 350 384)`} />
+              <div className="hero-copy-band">
+                <div className="hero-canvas-wrap" aria-hidden="true">
+                  <ProofLinesCanvas seed={42} speed={0.25} lineCount={56} threadColor="red" className="hero-canvas" />
+                </div>
+                <div className="landing-copy">
+                  <h1 tabIndex={-1}>
+                    {HERO_WORDS.map((word, index) => (
+                      <Fragment key={word}>
+                        {index > 0 ? " " : null}
+                        <span className={`hero-word${word === "fits" ? " hero-word-fit" : ""}`} style={{ "--i": index } as CSSProperties}>
+                          <span>{word}</span>
+                        </span>
+                      </Fragment>
                     ))}
-                    <circle cx="350" cy="384" r="3.5" fill="#9b2c2c" />
+                  </h1>
+                  <p>Compare your resume with a job posting before choosing edits.</p>
+                </div>
+              </div>
+              <span className="thread-divider" aria-hidden="true" />
+              <figure className="counter-frame" role="img" aria-label="A print shop counter in daylight: fresh proof sheets, a red thread, a steel ruler, an ink pot and a sprig of pink cosmos">
+                <svg viewBox="0 0 1200 360" aria-hidden="true">
+                  <rect width="1200" height="360" fill="#f4ecda" />
+                  <rect x="0" y="0" width="1200" height="240" fill="#f1e7ce" />
+                  <rect x="0" y="240" width="1200" height="120" fill="#e7d9b8" />
+                  <line x1="0" y1="240" x2="1200" y2="240" stroke="#211e1a" strokeWidth="1" />
+                  <g transform="rotate(-2 220 170)">
+                    <rect x="150" y="100" width="180" height="140" fill="#fbf8f1" stroke="#d8cdb2" />
+                    <rect x="130" y="110" width="180" height="140" fill="#fffdf6" stroke="#d8cdb2" />
+                    <rect x="146" y="126" width="90" height="5" fill="#211e1a" opacity="0.8" />
+                    <rect x="146" y="138" width="24" height="3" fill="#9b2c2c" />
+                    <rect x="146" y="150" width="148" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="146" y="162" width="148" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="146" y="174" width="136" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="146" y="186" width="148" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="146" y="198" width="110" height="3" fill="#211e1a" opacity="0.45" />
                   </g>
-                  <path d="M30 500 L30 230 Q30 110 200 46 Q370 110 370 230 L370 500 Z" fill="none" stroke="#211e1a" strokeWidth="2.5" />
-                  <path d="M44 500 L44 232 Q44 122 200 62 Q356 122 356 232 L356 500 Z" fill="none" stroke="#211e1a" strokeWidth="1" />
+                  <g transform="rotate(1.5 700 175)">
+                    <rect x="620" y="105" width="170" height="140" fill="#fffdf6" stroke="#d8cdb2" />
+                    <rect x="636" y="121" width="80" height="5" fill="#211e1a" opacity="0.8" />
+                    <rect x="636" y="133" width="24" height="3" fill="#9b2c2c" />
+                    <rect x="636" y="145" width="138" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="636" y="157" width="138" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="636" y="169" width="120" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="636" y="181" width="138" height="3" fill="#211e1a" opacity="0.45" />
+                  </g>
+                  <g>
+                    <rect x="56" y="196" width="30" height="24" fill="#211e1a" />
+                    <rect x="64" y="188" width="14" height="8" fill="#211e1a" />
+                    <rect x="60" y="204" width="22" height="2" fill="#fbf8f1" opacity="0.55" />
+                  </g>
+                  <g>
+                    <rect x="960" y="192" width="34" height="32" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
+                    <line x1="960" y1="200" x2="994" y2="200" stroke="#9b2c2c" strokeWidth="1.5" />
+                    <line x1="960" y1="208" x2="994" y2="208" stroke="#9b2c2c" strokeWidth="1.5" />
+                    <line x1="960" y1="216" x2="994" y2="216" stroke="#9b2c2c" strokeWidth="1.5" />
+                  </g>
+                  <g transform="rotate(2 960 311)">
+                    <rect x="780" y="300" width="360" height="22" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
+                    {Array.from({ length: 16 }, (_, i) => (
+                      <line key={i} x1={792 + i * 22} y1="300" x2={792 + i * 22} y2={i % 4 === 0 ? 310 : 306} stroke="#211e1a" strokeOpacity="0.5" strokeWidth="1" />
+                    ))}
+                  </g>
+                  <path className="arch-thread" pathLength={1} d="M24 306 C140 282 260 318 400 296 S640 312 780 292 S1020 306 1176 288" fill="none" stroke="#9b2c2c" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M1150 360 C1146 300 1158 272 1148 232" fill="none" stroke="#6e675c" strokeWidth="2" />
+                  <ellipse cx="1136" cy="300" rx="10" ry="4" fill="#6e675c" opacity="0.7" transform="rotate(-30 1136 300)" />
+                  <ellipse cx="1162" cy="316" rx="8" ry="3.5" fill="#6e675c" opacity="0.7" transform="rotate(25 1162 316)" />
+                  {[0, 72, 144, 216, 288].map((angle) => (
+                    <ellipse key={angle} cx="1148" cy="206" rx="6" ry="11" fill="#d48a97" transform={`rotate(${angle} 1148 217)`} />
+                  ))}
+                  <circle cx="1148" cy="217" r="3.5" fill="#9b2c2c" />
                 </svg>
               </figure>
             </div>
             <div className="intake-desk">
               <section className="intake-cell" aria-labelledby="upload-title">
-                <div className="pane-heading">
-                  <FileText size={18} aria-hidden="true" />
-                  <h2 id="upload-title">Your resume</h2>
+                <div className="desk-head">
+                  <span className="desk-number" aria-hidden="true">1</span>
+                  <div className="pane-heading">
+                    <FileText size={18} aria-hidden="true" />
+                    <h2 id="upload-title">Your resume</h2>
+                  </div>
                 </div>
                 <div className="dropzone" data-dragging={dragging} onDragOver={(event) => {
                   event.preventDefault();
@@ -505,17 +526,21 @@ export default function Home() {
                 <noscript><p className="notice">Enable JavaScript to upload your resume.</p></noscript>
               </section>
               <section className="intake-cell posting-slot" aria-labelledby="posting-title">
-                <div className="pane-heading">
-                  <ClipboardList size={18} aria-hidden="true" />
-                  <h2 id="posting-title">Job description</h2>
+                <div className="desk-head">
+                  <span className="desk-number" aria-hidden="true">2</span>
+                  <div className="pane-heading">
+                    <ClipboardList size={18} aria-hidden="true" />
+                    <h2 id="posting-title">Job description</h2>
+                  </div>
                 </div>
-                <div className="waiting-source">
+                <div className="waiting-source waiting-lines">
                   <AlignLeft size={18} aria-hidden="true" />
                   <p>Paste the job posting after reviewing your resume.</p>
                 </div>
               </section>
             </div>
             <p className="privacy-note"><ShieldCheck size={18} aria-hidden="true" /><span>ResumeFit keeps your work on this machine. If you enable Groq, ResumeFit sends it resume and job text.</span></p>
+            <ProofSheetScroll />
             <footer className="site-footer">
               <p><strong>ResumeFit</strong> tailors your resume to one job posting at a time.</p>
               <p>Your resume and the posting stay on this machine. If you enable Groq, ResumeFit sends it resume and job text.</p>
@@ -638,12 +663,18 @@ export default function Home() {
             <p className="mt-3 text-muted">Paste the full posting so ResumeFit can compare it with your resume.</p>
             <div className="intake-desk mt-6">
               <section className="intake-cell">
-                <h2 className="pane-heading"><FileText size={18} aria-hidden="true" /> Your resume</h2>
+                <div className="desk-head">
+                  <span className="desk-number" aria-hidden="true">1</span>
+                  <h2 className="pane-heading"><FileText size={18} aria-hidden="true" /> Your resume</h2>
+                </div>
                 <p className="mt-4 font-semibold">{fileName}</p>
                 {resume?.summary && <p className="mt-2 text-muted">{resume.summary}</p>}
               </section>
               <section className="intake-cell">
-                <label htmlFor="job-description" className="pane-heading"><ClipboardList size={18} aria-hidden="true" /> Job description</label>
+                <div className="desk-head">
+                  <span className="desk-number" aria-hidden="true">2</span>
+                  <label htmlFor="job-description" className="pane-heading"><ClipboardList size={18} aria-hidden="true" /> Job description</label>
+                </div>
                 <textarea
                   id="job-description"
                   value={jdText}
@@ -652,7 +683,7 @@ export default function Home() {
                   disabled={!!busy}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "job-help stage-error" : "job-help"}
-                  className="field mt-2 w-full"
+                  className="field ruled-field mt-2 w-full"
                 />
                 <p id="job-help" className="mt-2 text-sm text-muted">Paste at least 50 characters.</p>
 
@@ -685,32 +716,9 @@ export default function Home() {
               <h1 tabIndex={-1} className="stage-title">Compare your resume with the job</h1>
               <p className="mt-3 text-muted">See what matches and which required skills need your review.</p>
             </div>
-            <div className="intake-desk evidence-desk">
-              <section className="intake-cell">
-                <h2 className="pane-heading"><FileText size={18} aria-hidden="true" /> Resume</h2>
-                <p className="mt-4 font-semibold">{fileName}</p>
-                <h3 className="mt-6 font-semibold">Skills from your resume</h3>
-                <p className="mt-2 text-muted">{resume?.skills.join(", ") || "ResumeFit found no skills section."}</p>
-              </section>
-              <section className="intake-cell">
-                <h2 className="pane-heading"><ClipboardList size={18} aria-hidden="true" /> Job description</h2>
-                <h3 className="mt-4 font-semibold">Required skills</h3>
-                <p className="mt-2 text-muted">{jd.requiredSkills.join(", ") || "ResumeFit found no required skills."}</p>
-                <details className="mt-4 text-sm">
-                  <summary>Read the job description</summary>
-                  <p className="posting-text">{jdText}</p>
-                </details>
-              </section>
-              <div className="evidence-foot">
-                <p>
-                  Your resume reads at {bandWord(score.resumeSeniority)}.{" "}
-                  {jd.seniority ? `The posting asks for ${bandWord(jd.seniority)}.` : "The posting gives no level."}
-                </p>
-              </div>
-            </div>
-            <aside className="side-rail rail-sections" aria-label="How it fits">
-              <section>
-                <h2 className="font-semibold">How well this fits the job</h2>
+            <div className="fit-column">
+              <section className="fit-card" aria-labelledby="fit-title">
+                <h2 id="fit-title" className="font-semibold">How well this fits the job</h2>
                 <div className="mt-3 flex items-center gap-4">
                   <div className="score-ring">
                     <svg viewBox="0 0 132 132" aria-hidden="true">
@@ -736,7 +744,7 @@ export default function Home() {
                     : "This number rises when more of the posting matches your resume."}
                 </p>
 
-                <dl className="mt-4 space-y-4 text-sm">
+                <dl className="fit-ledger mt-4 text-sm">
                   {([
                     ["Required skills", score.requiredSkillCoverage, 45],
                     ["Preferred skills", score.preferredSkillCoverage, 25],
@@ -756,8 +764,8 @@ export default function Home() {
               </section>
 
               {score.missingRequired.length > 0 && (
-                <section>
-                  <h2 className="font-semibold text-ink">Skills to confirm</h2>
+                <section className="confirm-card" aria-labelledby="confirm-title">
+                  <h2 id="confirm-title" className="font-semibold text-ink">Skills to confirm</h2>
                   <ul className="mt-2 space-y-1.5 text-sm text-ink">
                     {score.missingRequired.map((s) => (
                       <li key={s} className="flex flex-wrap items-center justify-between gap-2">
@@ -786,6 +794,29 @@ export default function Home() {
 
               {statusNotice}
               {errorNotice}
+            </div>
+            <aside className="side-rail rail-sections" aria-label="Your documents">
+              <section>
+                <h2 className="pane-heading"><FileText size={18} aria-hidden="true" /> Resume</h2>
+                <p className="mt-4 font-semibold">{fileName}</p>
+                <h3 className="mt-6 font-semibold">Skills from your resume</h3>
+                <p className="mt-2 text-muted">{resume?.skills.join(", ") || "ResumeFit found no skills section."}</p>
+              </section>
+              <section>
+                <h2 className="pane-heading"><ClipboardList size={18} aria-hidden="true" /> Job description</h2>
+                <h3 className="mt-4 font-semibold">Required skills</h3>
+                <p className="mt-2 text-muted">{jd.requiredSkills.join(", ") || "ResumeFit found no required skills."}</p>
+                <details className="mt-4 text-sm">
+                  <summary>Read the job description</summary>
+                  <p className="posting-text">{jdText}</p>
+                </details>
+              </section>
+              <section>
+                <p className="text-sm text-muted">
+                  Your resume reads at {bandWord(score.resumeSeniority)}.{" "}
+                  {jd.seniority ? `The posting asks for ${bandWord(jd.seniority)}.` : "The posting gives no level."}
+                </p>
+              </section>
               <button type="button" disabled={!!busy} onClick={handleRewrite} className="primary-button w-full">See suggested wording</button>
             </aside>
           </main>
@@ -856,7 +887,7 @@ export default function Home() {
                           )}
                         </div>
                       </div>
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="decision-trio mt-4">
                         <button
                           disabled={!!busy}
                           aria-pressed={d?.decision === "accept"}
@@ -945,11 +976,13 @@ export default function Home() {
               <h1 tabIndex={-1} className="stage-title">Preview your tailored resume</h1>
               <p className="mt-3 text-muted">Review the document and see how an applicant tracking system (ATS) reads the PDF.</p>
             </div>
-            <div className="preview-sheet proof-sheet">
-              <iframe title="Resume preview" srcDoc={previewHtml} className="preview-frame" sandbox="" />
+            <div className="counter-band">
+              <div className="preview-sheet proof-sheet">
+                <iframe title="Resume preview" srcDoc={previewHtml} className="preview-frame" sandbox="" />
+              </div>
             </div>
             <aside className="side-rail rail-sections">
-              <section>
+              <section className="download-card">
                 <h2 className="font-semibold">Download</h2>
                 <div className="mt-4 space-y-2">
                   <a
@@ -972,7 +1005,7 @@ export default function Home() {
                 {downloading && <p className="notice mt-3" role="status">Preparing your {downloading.toUpperCase()}…</p>}
                 {exportError && <p className="notice notice-error mt-3" role="alert">{exportError}</p>}
               </section>
-              <section>
+              <section className="ats-ledger">
                 <h2 className="flex items-center gap-2 font-semibold">
                   ATS checklist
                 </h2>

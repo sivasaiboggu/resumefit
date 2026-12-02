@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const url = process.argv[2];
+const out = process.argv[3];
+const width = Number(process.argv[4] ?? 1440);
+const height = Number(process.argv[5] ?? 900);
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width, height } });
+await page.goto(url, { waitUntil: "networkidle" });
+await page.waitForTimeout(2500);
+await page.screenshot({ path: out, fullPage: false });
+await browser.close();
+console.log("shot", out);
