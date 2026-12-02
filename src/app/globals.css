@@ -193,6 +193,14 @@ input[type="file"] { display: none; }
 }
 .arch-frame svg { display: block; inline-size: 100%; block-size: auto; border-radius: 12px; }
 
+/* The red thread in the arch scene draws itself once on load, 700ms,
+   starting after the headline begins to rise, then settles. */
+.arch-thread { stroke-dasharray: 1; stroke-dashoffset: 1; animation: thread-draw 700ms var(--ease-out) 300ms both; }
+
+@keyframes thread-draw {
+  to { stroke-dashoffset: 0; }
+}
+
 @keyframes arch-settle {
   from { opacity: 0; transform: translateY(12px); }
 }
@@ -294,7 +302,7 @@ input[type="file"] { display: none; }
   font-size: var(--type-body);
 }
 
-.resume-sheet, .preview-sheet { border: 1px solid var(--hairline); border-radius: var(--radius-sheet); background: var(--paper); color: var(--ink); }
+.resume-sheet, .preview-sheet { position: relative; border: 1px solid var(--hairline); border-radius: var(--radius-sheet); background: var(--paper); color: var(--ink); }
 .resume-sheet {
   display: grid;
   gap: 24px;
@@ -397,10 +405,11 @@ input[type="file"] { display: none; }
 .review-changes { grid-template-columns: minmax(0, 1fr) minmax(14rem, 24%); }
 .decision-summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 
-/* Thread stitch: one red stitch mark at the top corner of each suggested change.
-   Entries fade in one at a time through Framer Motion variants in page.tsx. */
+/* Thread stitch: one red stitch mark at the top corner of each suggested change
+   and each proof sheet. Entries fade in one at a time through Framer Motion variants in page.tsx.
+   An accepted change fills its stitch over 150ms. */
 .change-entry { position: relative; padding-block-start: 16px; }
-.change-entry::before {
+.change-entry::before, .proof-sheet::before {
   content: "";
   position: absolute;
   inset-block-start: 10px;
@@ -411,8 +420,12 @@ input[type="file"] { display: none; }
   border: 2px solid var(--accent);
   background: var(--paper);
   z-index: 1;
+  transition: background-color 150ms var(--ease-out);
 }
 .change-entry[data-decision="accept"]::before { background: var(--accent); }
+
+/* A short red thread rule under the diff decision summary. */
+.thread-rule { display: block; inline-size: 32px; block-size: 2px; margin-block-start: 12px; background: var(--accent); }
 
 .diff-columns {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -486,6 +499,8 @@ summary { align-content: center; min-block-size: var(--target); }
   .stage > main { animation: stage-fade 150ms var(--ease-out) both; }
   .score-meter, .skeleton-sheet { animation: none; }
   .hero-word > span, .arch-frame { animation: none; }
+  .arch-thread { animation: none; stroke-dashoffset: 0; }
+  .change-entry::before, .proof-sheet::before { transition: none; }
   .primary-button, .secondary-button, .dropzone, .field, .diff-columns { transition: none; }
   :is(.primary-button, .secondary-button):active:not(:disabled, [aria-disabled="true"]) { transform: none; }
 }

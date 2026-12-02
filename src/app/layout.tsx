@@ -6,7 +6,7 @@ import "@fontsource/source-serif-4/latin-600-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ResumeFit | Tailor your resume to the job",
+  title: "ResumeFit | A resume that fits the job in front of you",
   description:
     "Upload a resume and paste a job description. ResumeFit scores the match, rewrites bullets using only facts already in your resume, and exports an ATS-safe PDF and DOCX.",
 };

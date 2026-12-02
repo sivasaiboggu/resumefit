@@ -99,3 +99,8 @@ signatures. Rate limiting, virus scanning, streaming progress, golden-file
 coverage, and automated browser accessibility gates remain planned.
 
 See [AGENTS.md](AGENTS.md) for the original project brief.
+
+The interface follows unslop by Damir Sokolovsky
+([@heydamir](https://x.com/heydamir)), CC BY 4.0, kept at
+https://github.com/heydamir/unslop. The design itself is driven by
+Signature Studio, with unslop as the final cleanup pass only.

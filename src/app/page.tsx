@@ -81,8 +81,8 @@ function isCoverageItem(label: string) {
   return label === "Job description keywords present" || label === "Required JD skills present";
 }
 
-// The landing headline, six words, rising one at a time out of a mask.
-const HERO_WORDS = ["Tailor", "your", "resume", "to", "the", "job"];
+// The landing headline, ten words, rising one at a time out of a mask.
+const HERO_WORDS = ["A", "resume", "that", "fits", "the", "job", "in", "front", "of", "you"];
 
 // Pull the first count out of an ATS detail line so it can read as a proof
 // figure, with the rest of the line as its caption. Lines with no count
@@ -445,7 +445,18 @@ export default function Home() {
                       <rect x="134" y="320" width="132" height="3" fill="#211e1a" opacity="0.45" />
                       <rect x="134" y="330" width="96" height="3" fill="#211e1a" opacity="0.45" />
                     </g>
-                    <path d="M60 428 C110 408 160 446 215 424 S320 442 344 420" fill="none" stroke="#9b2c2c" strokeWidth="2.5" strokeLinecap="round" />
+                    <path className="arch-thread" pathLength={1} d="M60 428 C110 408 160 446 215 424 S320 442 344 420" fill="none" stroke="#9b2c2c" strokeWidth="2.5" strokeLinecap="round" />
+                    <g>
+                      <rect x="62" y="414" width="28" height="22" fill="#211e1a" />
+                      <rect x="70" y="406" width="12" height="8" fill="#211e1a" />
+                      <rect x="66" y="418" width="20" height="2" fill="#fbf8f1" opacity="0.55" />
+                    </g>
+                    <g>
+                      <rect x="296" y="416" width="28" height="16" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
+                      <line x1="296" y1="420" x2="324" y2="420" stroke="#9b2c2c" strokeWidth="1.5" />
+                      <line x1="296" y1="424" x2="324" y2="424" stroke="#9b2c2c" strokeWidth="1.5" />
+                      <line x1="296" y1="428" x2="324" y2="428" stroke="#9b2c2c" strokeWidth="1.5" />
+                    </g>
                     <g transform="rotate(4 290 468)">
                       <rect x="232" y="458" width="116" height="20" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
                       {Array.from({ length: 14 }, (_, i) => (
@@ -504,7 +515,7 @@ export default function Home() {
                 </div>
               </section>
             </div>
-            <p className="privacy-note"><ShieldCheck size={18} aria-hidden="true" /><span>ResumeFit stores sessions on this machine. If you enable Groq, ResumeFit sends it resume and job text.</span></p>
+            <p className="privacy-note"><ShieldCheck size={18} aria-hidden="true" /><span>ResumeFit keeps your work on this machine. If you enable Groq, ResumeFit sends it resume and job text.</span></p>
             <footer className="site-footer">
               <p><strong>ResumeFit</strong> tailors your resume to one job posting at a time.</p>
               <p>Your resume and the posting stay on this machine. If you enable Groq, ResumeFit sends it resume and job text.</p>
@@ -528,7 +539,7 @@ export default function Home() {
               <p className="mt-3 text-muted">
                 Check the details ResumeFit read from <strong className="text-ink">{fileName}</strong>.
               </p>
-              <div className="resume-sheet mt-6">
+              <div className="resume-sheet proof-sheet mt-6">
                 <section>
                   <h2 className="text-xl font-semibold">{resume.basics.name}</h2>
                   <p className="text-muted">{resume.basics.title}</p>
@@ -797,6 +808,7 @@ export default function Home() {
                   </p>
                 )}
               </div>
+              <span className="thread-rule" aria-hidden="true" />
               {rewrite.changes.length === 0 ? (
                 <div className="empty-sheet mt-5">
                   <p className="text-sm text-muted">
@@ -933,7 +945,7 @@ export default function Home() {
               <h1 tabIndex={-1} className="stage-title">Preview your tailored resume</h1>
               <p className="mt-3 text-muted">Review the document and see how an applicant tracking system (ATS) reads the PDF.</p>
             </div>
-            <div className="preview-sheet">
+            <div className="preview-sheet proof-sheet">
               <iframe title="Resume preview" srcDoc={previewHtml} className="preview-frame" sandbox="" />
             </div>
             <aside className="side-rail rail-sections">
