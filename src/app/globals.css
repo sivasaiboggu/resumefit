@@ -12,6 +12,7 @@
   --muted: #6e675c;
   --hairline: #e6dfd2;
   --ruler: #f1ead9;
+  --sepia: #f2e9d6;
   --radius-control: 4px;
   --radius-sheet: 12px;
   --type-hero: clamp(2.75rem, 6vw, 5rem);
@@ -52,8 +53,10 @@ input[type="file"] { display: none; }
   outline-offset: 3px;
 }
 
-/* One icon set, one size, one stroke: every lucide icon draws at 1.5. */
-:where(svg.lucide) { stroke-width: 1.5; }
+/* One icon set, one size, one stroke: every lucide icon draws at 18px and 1.5,
+   set once here. The 14px step check below is the one exception. */
+:where(svg.lucide) { width: 18px; height: 18px; stroke-width: 1.5; }
+.step-number svg.lucide { width: 14px; height: 14px; }
 
 .stage h1:focus { outline: none; }
 :where(button:enabled, summary, a) { cursor: pointer; }
@@ -156,6 +159,44 @@ input[type="file"] { display: none; }
 .stage-title { font-size: var(--type-stage); color: var(--ink); }
 .landing-copy > p { margin-block-start: 12px; color: var(--muted); }
 
+/* Landing hero: headline left on calm parchment, one framed arch right,
+   the visual taking at least half the width. */
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 32px;
+  align-items: center;
+}
+.landing-hero h1 { font-size: clamp(2.5rem, 4.6vw, 4rem); }
+
+/* Headline rises word at a time out of a mask, one entrance on load:
+   400ms, 50ms apart, six words at most. */
+.hero-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-block-end: 0.1em; margin-block-end: -0.1em; }
+.hero-word > span { display: inline-block; animation: hero-word-rise 400ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+@keyframes hero-word-rise {
+  from { opacity: 0; transform: translateY(110%); }
+}
+
+/* Arch frame: nested radii, outer 16, inner 12, 8px of paper between them.
+   The arch floats gently and settles into stillness, no loop. */
+.arch-frame {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  justify-self: center;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--paper);
+  animation: arch-settle 500ms var(--ease-out) both;
+}
+.arch-frame svg { display: block; inline-size: 100%; block-size: auto; border-radius: 12px; }
+
+@keyframes arch-settle {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
 /* Proof paper: plain sheets, hairline rules, no shadows. Borders carry the structure. */
 .intake-desk {
   display: grid;
@@ -170,6 +211,12 @@ input[type="file"] { display: none; }
 .landing .intake-desk { margin-block-start: 32px; }
 .intake-cell { min-inline-size: 0; padding: clamp(16px, 3vw, 32px); }
 .intake-cell + .intake-cell { border-inline-start: 1px solid var(--hairline); }
+
+/* Analysis desk stretches to the rail so no dead band sits below it.
+   The two cells fill the sheet and the seniority line rests at its foot. */
+.evidence-desk { align-self: stretch; grid-template-rows: minmax(0, 1fr) auto; }
+.evidence-foot { grid-column: 1 / -1; padding: 16px clamp(16px, 3vw, 32px); border-block-start: 1px solid var(--hairline); color: var(--muted); font-size: var(--type-control); }
+.evidence-foot p { max-inline-size: none; }
 .pane-heading svg, .dropzone > svg, .waiting-source svg { flex: none; color: var(--accent); }
 .pane-heading { color: var(--ink); }
 .posting-slot { background: var(--ruler); }
@@ -314,6 +361,18 @@ input[type="file"] { display: none; }
   from { transform: scaleX(0); }
 }
 
+/* Proof figures: bold tabular numerals, quiet labels and captions. */
+.breakdown-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
+.breakdown-label { font-size: 0.8125rem; color: var(--muted); }
+.breakdown-figure { font: 600 1.875rem / 1 var(--interface-font); font-variant-numeric: tabular-nums; color: var(--ink); }
+.breakdown-weight { grid-column: 1; font-size: 0.75rem; color: var(--muted); }
+.breakdown-meter { grid-column: 1 / -1; margin-block-start: 8px; }
+
+/* ATS counts read the same way: a bold figure with a quiet caption. */
+.ats-label { display: block; font-size: 0.8125rem; color: var(--muted); }
+.ats-figure { display: block; margin-block-start: 4px; font: 600 1.875rem / 1.1 var(--interface-font); font-variant-numeric: tabular-nums; color: var(--ink); }
+.ats-caption { display: block; margin-block-start: 4px; font-size: 0.8125rem; color: var(--muted); }
+
 /* Skeleton while a resume is read: the shape of the review sheet, in ruler tint. */
 .skeleton-sheet {
   display: grid;
@@ -385,6 +444,20 @@ input[type="file"] { display: none; }
 }
 .notice-error { border-color: var(--accent); background: var(--paper); color: var(--ink); }
 .notice-error svg { color: var(--accent); }
+
+/* Sepia editorial footer, landing chrome only: sepia paper, ink text,
+   hairline rules, no new accent. It bleeds to the workspace edges. */
+.site-footer {
+  margin-block-start: 64px;
+  margin-inline: calc(clamp(16px, 4vw, 48px) * -1);
+  padding: 32px clamp(16px, 4vw, 48px);
+  border-block-start: 1px solid var(--hairline);
+  background: var(--sepia);
+  color: var(--muted);
+}
+.site-footer p + p { margin-block-start: 8px; }
+.site-footer strong { color: var(--ink); font-weight: 600; }
+
 summary { align-content: center; min-block-size: var(--target); }
 
 /* ATS checklist: items check in one at a time through Framer Motion variants
@@ -400,6 +473,8 @@ summary { align-content: center; min-block-size: var(--target); }
   .progress button { font-size: 0.8125rem; gap: 4px; padding-inline: 2px; }
   .intake-desk, .diff-columns { grid-template-columns: minmax(0, 1fr); }
   .intake-cell + .intake-cell, .diff-columns > div:last-child { border-inline-start: 0; border-block-start: 1px solid var(--hairline); }
+  .landing-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .arch-frame { max-inline-size: 20rem; }
   .waiting-source { min-block-size: 0; margin-block-start: 12px; justify-items: start; text-align: start; padding-inline: 0; }
   .waiting-source svg { display: none; }
 }
@@ -410,6 +485,7 @@ summary { align-content: center; min-block-size: var(--target); }
      Motion animations follow the same setting through MotionConfig. */
   .stage > main { animation: stage-fade 150ms var(--ease-out) both; }
   .score-meter, .skeleton-sheet { animation: none; }
+  .hero-word > span, .arch-frame { animation: none; }
   .primary-button, .secondary-button, .dropzone, .field, .diff-columns { transition: none; }
   :is(.primary-button, .secondary-button):active:not(:disabled, [aria-disabled="true"]) { transform: none; }
 }

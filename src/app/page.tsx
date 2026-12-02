@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Fragment, type CSSProperties } from "react";
 import {
   Check,
   CheckCircle2,
@@ -79,6 +79,23 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 63;
 
 function isCoverageItem(label: string) {
   return label === "Job description keywords present" || label === "Required JD skills present";
+}
+
+// The landing headline, six words, rising one at a time out of a mask.
+const HERO_WORDS = ["Tailor", "your", "resume", "to", "the", "job"];
+
+// Pull the first count out of an ATS detail line so it can read as a proof
+// figure, with the rest of the line as its caption. Lines with no count
+// render as plain detail text.
+function splitAtsFigure(detail: string): { figure: string; caption: string } | null {
+  const match = detail.match(/(\d[\d,]*(?:\s+of\s+\d+)?)/);
+  if (!match || match.index === undefined) return null;
+  const raw = match[1];
+  const figure = /^\d[\d,]*$/.test(raw) ? formatNumber.format(Number(raw.replaceAll(",", ""))) : raw;
+  let caption = (detail.slice(0, match.index) + detail.slice(match.index + raw.length)).trim();
+  caption = caption.replace(/^Found\s+/i, "").replace(/^[:.]\s*/, "");
+  if (!caption) return null;
+  return { figure, caption };
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
@@ -392,9 +409,61 @@ export default function Home() {
       <div ref={stageRef} className="stage" id="stage" tabIndex={-1}>
         {step === "upload" && (
           <main className="landing">
-            <div className="landing-copy">
-              <h1 tabIndex={-1}>Tailor your resume to the job</h1>
-              <p>Compare your resume with a job posting before choosing edits.</p>
+            <div className="landing-hero">
+              <div className="landing-copy">
+                <h1 tabIndex={-1}>
+                  {HERO_WORDS.map((word, index) => (
+                    <Fragment key={word}>
+                      {index > 0 ? " " : null}
+                      <span className="hero-word" style={{ "--i": index } as CSSProperties}>
+                        <span>{word}</span>
+                      </span>
+                    </Fragment>
+                  ))}
+                </h1>
+                <p>Compare your resume with a job posting before choosing edits.</p>
+              </div>
+              <figure className="arch-frame" role="img" aria-label="A print shop counter in daylight: a fresh proof sheet, a red thread, a steel ruler and a sprig of pink cosmos inside a tall arch">
+                <svg viewBox="0 0 400 520" aria-hidden="true">
+                  <defs>
+                    <clipPath id="arch-clip">
+                      <path d="M44 500 L44 232 Q44 122 200 62 Q356 122 356 232 L356 500 Z" />
+                    </clipPath>
+                  </defs>
+                  <rect width="400" height="520" fill="#f4ecda" />
+                  <g clipPath="url(#arch-clip)">
+                    <rect x="44" y="62" width="312" height="438" fill="#f1e7ce" />
+                    <rect x="44" y="372" width="312" height="128" fill="#e7d9b8" />
+                    <line x1="44" y1="372" x2="356" y2="372" stroke="#211e1a" strokeWidth="1" />
+                    <g transform="rotate(-2 200 316)">
+                      <rect x="120" y="250" width="160" height="132" fill="#fffdf6" stroke="#d8cdb2" />
+                      <rect x="134" y="266" width="90" height="5" fill="#211e1a" opacity="0.8" />
+                      <rect x="134" y="278" width="24" height="3" fill="#9b2c2c" />
+                      <rect x="134" y="290" width="132" height="3" fill="#211e1a" opacity="0.45" />
+                      <rect x="134" y="300" width="132" height="3" fill="#211e1a" opacity="0.45" />
+                      <rect x="134" y="310" width="120" height="3" fill="#211e1a" opacity="0.45" />
+                      <rect x="134" y="320" width="132" height="3" fill="#211e1a" opacity="0.45" />
+                      <rect x="134" y="330" width="96" height="3" fill="#211e1a" opacity="0.45" />
+                    </g>
+                    <path d="M60 428 C110 408 160 446 215 424 S320 442 344 420" fill="none" stroke="#9b2c2c" strokeWidth="2.5" strokeLinecap="round" />
+                    <g transform="rotate(4 290 468)">
+                      <rect x="232" y="458" width="116" height="20" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
+                      {Array.from({ length: 14 }, (_, i) => (
+                        <line key={i} x1={240 + i * 8} y1="458" x2={240 + i * 8} y2={i % 5 === 0 ? 468 : 464} stroke="#211e1a" strokeOpacity="0.5" strokeWidth="1" />
+                      ))}
+                    </g>
+                    <path d="M352 500 C348 452 360 428 350 396" fill="none" stroke="#6e675c" strokeWidth="2" />
+                    <ellipse cx="342" cy="452" rx="10" ry="4" fill="#6e675c" opacity="0.7" transform="rotate(-30 342 452)" />
+                    <ellipse cx="360" cy="470" rx="8" ry="3.5" fill="#6e675c" opacity="0.7" transform="rotate(25 360 470)" />
+                    {[0, 72, 144, 216, 288].map((angle) => (
+                      <ellipse key={angle} cx="350" cy="373" rx="6" ry="11" fill="#d48a97" transform={`rotate(${angle} 350 384)`} />
+                    ))}
+                    <circle cx="350" cy="384" r="3.5" fill="#9b2c2c" />
+                  </g>
+                  <path d="M30 500 L30 230 Q30 110 200 46 Q370 110 370 230 L370 500 Z" fill="none" stroke="#211e1a" strokeWidth="2.5" />
+                  <path d="M44 500 L44 232 Q44 122 200 62 Q356 122 356 232 L356 500 Z" fill="none" stroke="#211e1a" strokeWidth="1" />
+                </svg>
+              </figure>
             </div>
             <div className="intake-desk">
               <section className="intake-cell" aria-labelledby="upload-title">
@@ -436,6 +505,10 @@ export default function Home() {
               </section>
             </div>
             <p className="privacy-note"><ShieldCheck size={18} aria-hidden="true" /><span>ResumeFit stores sessions on this machine. If you enable Groq, ResumeFit sends it resume and job text.</span></p>
+            <footer className="site-footer">
+              <p><strong>ResumeFit</strong> tailors your resume to one job posting at a time.</p>
+              <p>Your resume and the posting stay on this machine. If you enable Groq, ResumeFit sends it resume and job text.</p>
+            </footer>
             {busy && (
               <div className="skeleton-sheet" aria-hidden="true">
                 <div className="skeleton-line skeleton-title" />
@@ -617,6 +690,12 @@ export default function Home() {
                   <p className="posting-text">{jdText}</p>
                 </details>
               </section>
+              <div className="evidence-foot">
+                <p>
+                  Your resume reads at {bandWord(score.resumeSeniority)}.{" "}
+                  {jd.seniority ? `The posting asks for ${bandWord(jd.seniority)}.` : "The posting gives no level."}
+                </p>
+              </div>
             </div>
             <aside className="side-rail rail-sections" aria-label="How it fits">
               <section>
@@ -646,27 +725,23 @@ export default function Home() {
                     : "This number rises when more of the posting matches your resume."}
                 </p>
 
-                <dl className="mt-4 space-y-3 text-sm">
+                <dl className="mt-4 space-y-4 text-sm">
                   {([
                     ["Required skills", score.requiredSkillCoverage, 45],
                     ["Preferred skills", score.preferredSkillCoverage, 25],
                     ["Words from the posting", score.keywordCoverage, 20],
                     ["Level match", score.seniorityMatch, 10],
                   ] as const).map(([label, value, weight]) => (
-                    <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2">
-                      <dt>{label}</dt>
-                      <dd className="tabular-nums font-medium">{formatPercent.format(value / 100)}</dd>
-                      <dd className="col-span-2 text-sm text-muted">{formatPercent.format(weight / 100)} of the total</dd>
-                      <dd className="col-span-2 mt-1" aria-hidden="true">
+                    <div key={label} className="breakdown-row">
+                      <dt className="breakdown-label">{label}</dt>
+                      <dd className="breakdown-figure">{formatPercent.format(value / 100)}</dd>
+                      <dd className="breakdown-weight">{formatPercent.format(weight / 100)} of the total</dd>
+                      <dd className="breakdown-meter" aria-hidden="true">
                         <meter className="score-meter" min={0} max={100} value={value} />
                       </dd>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-4 text-sm text-muted">
-                  Your resume reads at {bandWord(score.resumeSeniority)}.{" "}
-                  {jd.seniority ? `The posting asks for ${bandWord(jd.seniority)}.` : "The posting gives no level."}
-                </p>
               </section>
 
               {score.missingRequired.length > 0 && (
@@ -727,6 +802,9 @@ export default function Home() {
                   <p className="text-sm text-muted">
                     Nothing to suggest here. Continue to the preview to check your resume.
                   </p>
+                  <p className="mt-2 text-sm text-muted">
+                    The preview shows the resume as it will download.
+                  </p>
                 </div>
               ) : (
               <motion.div className="mt-5 space-y-6" variants={changeListVariants} initial="hidden" animate="visible">
@@ -773,7 +851,7 @@ export default function Home() {
                           onClick={() => setDecisions((prev) => ({ ...prev, [c.id]: { decision: "accept" } }))}
                           className="secondary-button"
                         >
-                          <Check aria-hidden="true" className="h-[18px] w-[18px]" /> Accept
+                          <Check aria-hidden="true" /> Accept
                         </button>
                         <button
                           disabled={!!busy}
@@ -781,7 +859,7 @@ export default function Home() {
                           onClick={() => setDecisions((prev) => ({ ...prev, [c.id]: { decision: "reject" } }))}
                           className="secondary-button"
                         >
-                          <X aria-hidden="true" className="h-[18px] w-[18px]" /> Reject
+                          <X aria-hidden="true" /> Reject
                         </button>
                         <button
                           disabled={!!busy}
@@ -792,7 +870,7 @@ export default function Home() {
                           className="secondary-button"
                           aria-expanded={isEditing}
                         >
-                          <Pencil aria-hidden="true" className="h-[18px] w-[18px]" /> {isEditing ? "Finish editing" : "Edit"}
+                          <Pencil aria-hidden="true" /> {isEditing ? "Finish editing" : "Edit"}
                         </button>
                       </div>
                     </motion.article>
@@ -868,7 +946,7 @@ export default function Home() {
                     aria-disabled={!!downloading}
                     className="primary-button w-full"
                   >
-                    <Download aria-hidden="true" className="h-[18px] w-[18px]" /> Download PDF
+                    <Download aria-hidden="true" /> Download PDF
                   </a>
                   <a
                     href={`/api/export/docx?sessionId=${sessionId}`}
@@ -876,7 +954,7 @@ export default function Home() {
                     aria-disabled={!!downloading}
                     className="secondary-button w-full"
                   >
-                    <FileText aria-hidden="true" className="h-[18px] w-[18px]" /> Download DOCX
+                    <FileText aria-hidden="true" /> Download DOCX
                   </a>
                 </div>
                 {downloading && <p className="notice mt-3" role="status">Preparing your {downloading.toUpperCase()}…</p>}
@@ -892,23 +970,38 @@ export default function Home() {
                       {ats.passed ? "All formatting checks passed." : "Some formatting checks need attention."} PDF length:{" "}
                       {formatNumber.format(ats.pages)} {ats.pages === 1 ? "page" : "pages"}.
                     </p>
-                    <motion.ul className="ats-list mt-4 space-y-3 text-sm" variants={atsListVariants} initial="hidden" animate="visible">
-                      {ats.items.map((item) => (
+                    <motion.ul className="ats-list mt-4 space-y-4 text-sm" variants={atsListVariants} initial="hidden" animate="visible">
+                      {ats.items.map((item) => {
+                        const split = splitAtsFigure(item.detail);
+                        const verdict = item.passed ? " passed" : isCoverageItem(item.label) ? " gap" : " failed";
+                        return (
                         <motion.li key={item.label} className="flex items-start gap-2" variants={atsItemVariants}>
                           {item.passed ? (
-                            <CheckCircle2 aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent" />
+                            <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
                           ) : isCoverageItem(item.label) ? (
-                            <Info aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink" />
+                            <Info aria-hidden="true" className="mt-0.5 shrink-0 text-ink" />
                           ) : (
-                            <XCircle aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink" />
+                            <XCircle aria-hidden="true" className="mt-0.5 shrink-0 text-ink" />
                           )}
-                          <span>
-                            <span className="font-medium">{item.label}</span>
-                            <span className="sr-only">{item.passed ? " passed" : isCoverageItem(item.label) ? " gap" : " failed"}</span>
-                            <span className="block text-muted">{item.detail}</span>
+                          <span className="min-w-0">
+                            {split ? (
+                              <>
+                                <span className="ats-label">{item.label}</span>
+                                <span className="sr-only">{verdict}</span>
+                                <span className="ats-figure">{split.figure}</span>
+                                <span className="ats-caption">{split.caption}</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="font-medium">{item.label}</span>
+                                <span className="sr-only">{verdict}</span>
+                                <span className="block text-muted">{item.detail}</span>
+                              </>
+                            )}
                           </span>
                         </motion.li>
-                      ))}
+                        );
+                      })}
                     </motion.ul>
                   </>
                 ) : (
