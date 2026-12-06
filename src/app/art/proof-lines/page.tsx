@@ -1,5 +1,5 @@
 // Proof Lines explorer: live controls for seed, speed, line count and
-// thread color, so a seed can be chosen by eye before it is embedded
+// chalk line color, so a seed can be chosen by eye before it is embedded
 // in the hero. Not linked from the workbench; a working tool for the
 // person setting the page.
 "use client";
@@ -9,7 +9,7 @@ import ProofLinesCanvas from "@/components/ProofLinesCanvas";
 import type { ThreadColor } from "@/lib/generative/proof-lines";
 
 const THREAD_CHOICES: Array<{ id: ThreadColor; label: string }> = [
-  { id: "red", label: "Thread red" },
+  { id: "green", label: "Tailor green" },
   { id: "ink", label: "Ink" },
   { id: "muted", label: "Muted" },
 ];
@@ -18,14 +18,14 @@ export default function ProofLinesExplorer() {
   const [seed, setSeed] = useState(42);
   const [speed, setSpeed] = useState(0.25);
   const [lineCount, setLineCount] = useState(56);
-  const [threadColor, setThreadColor] = useState<ThreadColor>("red");
+  const [threadColor, setThreadColor] = useState<ThreadColor>("green");
 
   return (
     <main className="workspace">
       <h1 className="stage-title">Proof Lines explorer</h1>
       <p className="mt-3 text-muted">
         The same seed always prints the same sheet. Find a sheet where the
-        thread clears the headline, then use that seed in the hero.
+        chalk line clears the headline, then use that seed in the hero.
       </p>
       <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="explorer-canvas-wrap">
@@ -78,7 +78,7 @@ export default function ProofLinesExplorer() {
             className="mt-2 w-full"
           />
           <fieldset className="mt-5">
-            <legend className="text-sm font-semibold">Thread color</legend>
+            <legend className="text-sm font-semibold">Chalk line color</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {THREAD_CHOICES.map((c) => (
                 <button

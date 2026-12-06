@@ -27,7 +27,7 @@ export default function ProofLinesCanvas({
   seed,
   speed = 0.25,
   lineCount = 56,
-  threadColor = "red",
+  threadColor = "green",
   className,
   interactive = true,
 }: ProofLinesCanvasProps) {
@@ -85,7 +85,7 @@ export default function ProofLinesCanvas({
           if (i === 0) ctx.moveTo(p.x, y);
           else ctx.lineTo(p.x, y);
         });
-        ctx.strokeStyle = line.tone === "ink" ? "rgba(33, 30, 26, 0.10)" : "rgba(110, 103, 92, 0.08)";
+        ctx.strokeStyle = line.tone === "ink" ? "rgba(35, 32, 26, 0.10)" : "rgba(107, 100, 85, 0.08)";
         ctx.lineWidth = 1;
         ctx.stroke();
       }

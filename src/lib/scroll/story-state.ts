@@ -1,14 +1,14 @@
 // Scroll story state: maps one scroll progress value (0 to 1) to the
-// proof sheet's shape and the active chapter. Pure, so the same scroll
+// fitted sheet's shape and the active chapter. Pure, so the same scroll
 // position always rebuilds the same frame, forward or back.
 //
 // Three chapters:
 // 0 "Your resume, read as it is": the sheet lies flat, facing you.
 // 1 "Every line held against the posting": the sheet tilts and curls
-//   while the red thread draws across it, the camera flies in, and a
+//   while the green chalk line draws across it, the camera flies in, and a
 //   second sheet (the posting) parts out from beneath it.
-// 2 "You choose each change": the sheet settles flat again, the thread
-//   finished, stitch marks at its corner, the camera eased back and the
+// 2 "You choose each change": the sheet settles flat again, the chalk
+//   line finished, pin marks at its corner, the camera eased back and the
 //   posting sheet resting behind.
 
 export interface StoryState {
@@ -19,7 +19,7 @@ export interface StoryState {
   stitch: number;
   // Camera dolly: 0 is the wide opening frame, 1 is closest in.
   camera: number;
-  // Second sheet parting: 0 is hidden behind the proof sheet, 1 is
+  // Second sheet parting: 0 is hidden behind the fitted sheet, 1 is
   // fully slid out beside it.
   under: number;
 }
@@ -48,7 +48,7 @@ export function storyState(progress: number): StoryState {
   // The camera flies in through chapter 1 and eases back in chapter 2,
   // so the sheet grows as the thread draws and settles as it finishes.
   const camera = band(p, 0.25, 0.5) * (1 - band(p, 0.75, 0.95) * 0.6);
-  // The posting sheet parts out from beneath the proof sheet in chapter
+  // The posting sheet parts out from beneath the fitted sheet in chapter
   // 1 and rests behind it in chapter 2.
   const under = band(p, 0.3, 0.55) * (1 - band(p, 0.7, 0.9) * 0.45);
   return { chapter, curl, tilt, thread, stitch, camera, under };

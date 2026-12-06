@@ -1,20 +1,59 @@
-/* Hallmark · theme: print-shop · genre: editorial · shape: app screen · redesign: full · posture: restrained · hero: full-width headline over Proof Lines, wide counter panorama · nav: ruler with a red progress thread · footer: privacy */
-/* Hallmark · critique: bright proof paper, black ink, one thread red line; the document is the hero and the tools stay quiet. */
+/* Hallmark · theme: tailor's cutting table · genre: editorial · shape: app screen · redesign: full · posture: restrained · hero: full-width headline over chalk lines, wide cutting table scene · nav: measuring tape with a green chalk fill · footer: deep green band */
+/* Hallmark · critique: warm linen, black ink, one tailor green line; the fitted sheet is the hero and the tools stay quiet. */
 @import "tailwindcss";
 
+/* Boska for display, Satoshi for the interface, self-hosted so the page
+   renders the same on this machine and on a real network. */
+@font-face {
+  font-family: "Boska";
+  src: url("/fonts/boska-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Boska";
+  src: url("/fonts/boska-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --interface-font: "Source Serif 4", Georgia, serif;
-  --display-font: "Source Serif 4", Georgia, serif;
-  --paper: #fbf8f1;
-  --ink: #211e1a;
-  --accent: #9b2c2c;
-  --accent-deep: #7f2424;
-  --muted: #6e675c;
-  --hairline: #e6dfd2;
-  --ruler: #f1ead9;
-  --sepia: #f2e9d6;
-  --radius-control: 4px;
-  --radius-sheet: 12px;
+  --interface-font: "Satoshi", "Helvetica Neue", Arial, sans-serif;
+  --display-font: "Boska", Georgia, serif;
+  --paper: #f6f1e4;
+  --cloth: #fbf8ee;
+  --ink: #23201a;
+  --accent: #1f4d3a;
+  --accent-deep: #16382b;
+  --muted: #6b6455;
+  --hairline: #e3dcc8;
+  --tape: #efe7ce;
+  --brass: #a97e2f;
+  --radius-control: 2px;
+  --radius-sheet: 2px;
   --type-hero: clamp(2.75rem, 6vw, 5rem);
   --type-stage: clamp(2.25rem, 4.6vw, 3.75rem);
   --type-body: 1rem;
@@ -28,9 +67,10 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-accent-soft: var(--ruler);
+  --color-accent-soft: var(--tape);
   --color-paper: var(--paper);
-  --color-ruler: var(--ruler);
+  --color-cloth: var(--cloth);
+  --color-tape: var(--tape);
   --color-hairline: var(--hairline);
 }
 
@@ -45,7 +85,7 @@ body {
 
 h1, h2, h3 { line-height: 1.1; text-wrap: balance; min-width: 0; overflow-wrap: break-word; }
 p { max-inline-size: 65ch; text-wrap: pretty; }
-::selection { background: var(--ruler); color: var(--ink); }
+::selection { background: var(--tape); color: var(--ink); }
 input[type="file"] { display: none; }
 
 :where(button, a, summary, input, textarea, iframe):focus-visible {
@@ -101,7 +141,7 @@ input[type="file"] { display: none; }
   .masthead-right a:hover { color: var(--ink); }
 }
 .wordmark, .pane-heading { display: flex; align-items: center; gap: 12px; font-weight: 600; }
-.wordmark { font-size: 1.125rem; color: var(--ink); }
+.wordmark { font-family: var(--display-font); font-size: 1.375rem; font-weight: 700; color: var(--ink); }
 .brand-mark {
   display: grid;
   place-items: center;
@@ -109,14 +149,15 @@ input[type="file"] { display: none; }
   block-size: 36px;
   border-radius: var(--radius-control);
   background: var(--accent);
-  color: var(--paper);
+  color: var(--cloth);
 }
 
-/* Ruler: tick marks every 8px along the bottom edge, numbered at each step.
-   A red thread under the ruler fills with progress as the work advances. */
+/* Measuring tape: tick marks every 8px along the bottom edge, numbered
+   at each step. A green chalk fill under the tape grows as the work
+   advances. */
 .progress {
   position: relative;
-  background: var(--ruler);
+  background: var(--tape);
   background-image: repeating-linear-gradient(to right, color-mix(in srgb, var(--ink) 22%, transparent) 0 1px, transparent 1px 8px);
   background-repeat: repeat-x;
   background-position: bottom left;
@@ -174,25 +215,25 @@ input[type="file"] { display: none; }
 
 .landing, .form-stage, .stage-grid { margin-block-start: clamp(32px, 7vw, 88px); }
 .landing { margin-block-start: clamp(24px, 4vw, 56px); }
-.landing h1, .stage-title { font-family: var(--display-font); font-weight: 600; letter-spacing: -0.02em; }
+.landing h1, .stage-title { font-family: var(--display-font); font-weight: 500; letter-spacing: -0.01em; }
 .landing h1 { font-size: var(--type-hero); color: var(--ink); }
 .stage-title { font-size: var(--type-stage); color: var(--ink); }
 .landing-copy > p { margin-block-start: 12px; color: var(--muted); }
 
 /* Landing hero: the headline first, full width, over the generative
-   sheet; the wide counter panorama below it. The hero alone fills the
+   sheet; the wide cutting table scene below it. The hero alone fills the
    first screen, and the word doing the work, "fits", is set in italic
-   thread red. */
+   tailor green. */
 .landing-hero { margin-block-start: 0; }
 .hero-copy-band {
   position: relative;
-  /* The bottom padding holds the generative thread: the thread weaves
+  /* The bottom padding holds the generative chalk line: the line weaves
      15 to 55px above the bottom of the band, and this padding keeps the
      support line clear of it at every width. */
   padding-block: clamp(32px, 6vw, 72px) clamp(64px, 10vw, 96px);
 }
 
-/* Proof Lines canvas: the seeded generative sheet behind the whole
+/* Chalk lines canvas: the seeded generative sheet behind the whole
    headline band, full-bleed. The lines stay pale so the headline wins;
    no wash sits over them. */
 .hero-canvas-wrap {
@@ -215,20 +256,20 @@ input[type="file"] { display: none; }
 }
 .explorer-canvas-wrap .hero-canvas { position: absolute; inset: 0; }
 .hero-word-fit > span { font-style: italic; color: var(--accent); }
-.landing-hero .thread-divider { margin-block-start: 0; }
+.landing-hero .tape-divider { margin-block-start: 0; }
 
-/* Counter panorama: the print shop counter, wide, in one framed sheet.
-   Nested radii, outer 16, inner 12, 8px of paper between them. It
-   arrives once and settles into stillness, no loop. */
-.counter-frame {
+/* Cutting table scene: the tailor's table, wide, in one framed sheet.
+   Sharp 2px corners throughout, 8px of linen between frame and scene.
+   It arrives once and settles into stillness, no loop. */
+.fitting-frame {
   margin: 32px 0 0;
   padding: 8px;
   border: 1px solid var(--hairline);
-  border-radius: 16px;
+  border-radius: var(--radius-sheet);
   background: var(--paper);
   animation: counter-settle 500ms var(--ease-out) both;
 }
-.counter-frame svg { display: block; inline-size: 100%; block-size: auto; border-radius: 12px; }
+.fitting-frame svg { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-sheet); }
 
 @keyframes counter-settle {
   from { opacity: 0; transform: translateY(12px); }
@@ -243,19 +284,19 @@ input[type="file"] { display: none; }
   from { opacity: 0; transform: translateY(110%); }
 }
 
-/* The red thread in the counter scene draws itself once on load, 700ms,
-   starting after the headline begins to rise, then settles. */
-.arch-thread { stroke-dasharray: 1; stroke-dashoffset: 1; animation: thread-draw 700ms var(--ease-out) 300ms both; }
+/* The green chalk line in the table scene draws itself once on load,
+   700ms, starting after the headline begins to rise, then settles. */
+.tape-thread { stroke-dasharray: 1; stroke-dashoffset: 1; animation: thread-draw 700ms var(--ease-out) 300ms both; }
 
 @keyframes thread-draw {
   to { stroke-dashoffset: 0; }
 }
 
-/* Thread divider: one red thread crossing a hairline under the hero,
-   drawn once on load like the arch thread, so the eye follows the thread
-   from the arch down to the desk. */
-.thread-divider { display: block; margin-block-start: 32px; border-block-start: 1px solid var(--hairline); }
-.thread-divider::before {
+/* Tape divider: one green chalk line crossing a hairline under the hero,
+   drawn once on load like the tape thread, so the eye follows the chalk
+   from the scene down to the desk. */
+.tape-divider { display: block; margin-block-start: 32px; border-block-start: 1px solid var(--hairline); }
+.tape-divider::before {
   content: "";
   display: block;
   inline-size: 96px;
@@ -288,19 +329,19 @@ input[type="file"] { display: none; }
 .intake-cell { min-inline-size: 0; padding: clamp(16px, 3vw, 32px); }
 .intake-cell + .intake-cell { border-inline-start: 1px solid var(--hairline); }
 
-/* The counter steps are numbered: a large serif numeral in thread red
+/* The counter steps are numbered: a large Boska numeral in tailor green
    beside each cell heading, so the order reads at a glance. */
 .desk-head { display: flex; align-items: center; gap: 12px; }
 .desk-number {
   flex: none;
-  font: 600 2.25rem / 1 var(--display-font);
+  font: 500 2.25rem / 1 var(--display-font);
   font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
 
 .pane-heading svg, .dropzone > svg, .waiting-source svg { flex: none; color: var(--accent); }
 .pane-heading { color: var(--ink); }
-.posting-slot { background: var(--ruler); }
+.posting-slot { background: var(--tape); }
 .dropzone, .waiting-source {
   display: grid;
   justify-items: center;
@@ -319,7 +360,7 @@ input[type="file"] { display: none; }
   transition: outline-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
 }
 
-.dropzone[data-dragging="true"] { background: var(--ruler); outline-color: var(--accent); }
+.dropzone[data-dragging="true"] { background: var(--tape); outline-color: var(--accent); }
 .dropzone .primary-button { margin-block-start: 8px; }
 .dropzone p + p, .waiting-source p { color: var(--muted); font-size: var(--type-control); }
 .waiting-source p { max-inline-size: 30ch; }
@@ -344,14 +385,14 @@ input[type="file"] { display: none; }
   transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
 }
 
-.primary-button { background: var(--accent); border-color: var(--accent); color: var(--paper); }
-:where(.primary-button, .secondary-button):is(:disabled, [aria-disabled="true"]) { background: var(--ruler); color: var(--muted); border-color: var(--hairline); cursor: default; }
-.secondary-button[aria-pressed="true"] { background: var(--ruler); border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.primary-button { background: var(--accent); border-color: var(--accent); color: var(--cloth); }
+:where(.primary-button, .secondary-button):is(:disabled, [aria-disabled="true"]) { background: var(--tape); color: var(--muted); border-color: var(--hairline); cursor: default; }
+.secondary-button[aria-pressed="true"] { background: var(--tape); border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .primary-button svg, .secondary-button svg { flex: none; }
 
 @media (hover: hover) {
   .primary-button:hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-deep); border-color: var(--accent-deep); }
-  .secondary-button:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ruler); }
+  .secondary-button:hover:not(:disabled, [aria-disabled="true"]) { background: var(--tape); }
 }
 
 :is(.primary-button, .secondary-button):active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.96); }
@@ -376,41 +417,41 @@ input[type="file"] { display: none; }
 }
 
 /* The job description field is a ruled sheet: ruled lines every 28px
-   and a red margin line down the left, like the proof sheets. */
+   and a green margin line down the left, like the fitted sheets. */
 .ruled-field {
   padding-inline-start: 44px;
   line-height: 28px;
   background-image:
-    linear-gradient(to right, transparent 31px, rgba(155, 44, 44, 0.55) 31px, rgba(155, 44, 44, 0.55) 32px, transparent 32px),
+    linear-gradient(to right, transparent 31px, rgba(31, 77, 58, 0.55) 31px, rgba(31, 77, 58, 0.55) 32px, transparent 32px),
     repeating-linear-gradient(to bottom, transparent 0 27px, var(--hairline) 27px 28px);
 }
 
-.resume-sheet, .preview-sheet { position: relative; border: 1px solid var(--hairline); border-radius: var(--radius-sheet); background: var(--paper); color: var(--ink); }
+.resume-sheet, .preview-sheet { position: relative; border: 1px solid var(--hairline); border-radius: var(--radius-sheet); background: var(--cloth); color: var(--ink); }
 .resume-sheet {
   display: grid;
   gap: 24px;
   padding: clamp(16px, 4vw, 40px);
 }
 
-/* The review sheet carries a red margin rule on wide screens, like a
-   proof sheet waiting for the reader's marks. */
+/* The review sheet carries a green margin rule on wide screens, like a
+   fitted sheet waiting for the reader's chalk marks. */
 @media (min-width: 55rem) {
   .resume-sheet {
     padding-inline-start: clamp(64px, 8vw, 96px);
-    background-image: linear-gradient(to right, transparent 47px, rgba(155, 44, 44, 0.55) 47px, rgba(155, 44, 44, 0.55) 48px, transparent 48px);
+    background-image: linear-gradient(to right, transparent 47px, rgba(31, 77, 58, 0.55) 47px, rgba(31, 77, 58, 0.55) 48px, transparent 48px);
   }
 }
 .resume-sheet section + section { padding-block-start: 16px; border-block-start: 1px solid var(--hairline); }
 
 .preview-frame { display: block; inline-size: 100%; block-size: clamp(28rem, 72vh, 55rem); border-radius: inherit; }
 
-/* The preview sheet rests on a sepia counter band, the way a finished
-   proof rests on the shop counter before it is handed over. */
-.counter-band {
+/* The preview sheet rests on a deep green fitting band, the way a
+   finished fitting rests on the tailor's table before it is handed over. */
+.fitting-band {
   padding: clamp(16px, 3vw, 32px);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sheet);
-  background: var(--sepia);
+  background: var(--accent-deep);
 }
 .download-card { border-block-start: 2px solid var(--accent); padding-block-start: 16px; }
 
@@ -422,18 +463,18 @@ input[type="file"] { display: none; }
   padding: 24px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sheet);
-  background: var(--ruler);
+  background: var(--tape);
   color: var(--ink);
 }
 
 .side-rail h2 { color: var(--ink); }
 
-/* Rails that hold several sections read as stacked proofs: a hairline
-   between sections, 24px of paper on each side of it. */
+/* Rails that hold several sections read as stacked sheets: a hairline
+   between sections, 24px of linen on each side of it. */
 .rail-sections { display: grid; gap: 24px; align-content: start; }
 .rail-sections > section + section { border-block-start: 1px solid var(--hairline); padding-block-start: 24px; }
 
-/* Empty diff state: a finished proof sheet, not a bare line on the page. */
+/* Empty diff state: a finished fitted sheet, not a bare line on the page. */
 .empty-sheet {
   padding: 24px;
   border: 1px solid var(--hairline);
@@ -448,11 +489,11 @@ input[type="file"] { display: none; }
   padding: 24px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sheet);
-  background: var(--paper);
+  background: var(--cloth);
   color: var(--ink);
 }
 .fit-card { border-block-start: 2px solid var(--accent); }
-.confirm-card { background: var(--ruler); }
+.confirm-card { background: var(--tape); }
 
 /* The breakdown reads as a ledger: one hairline row per part, figures
    right-aligned, the meter under each row. */
@@ -477,12 +518,12 @@ input[type="file"] { display: none; }
 
 .score-value {
   color: var(--accent);
-  font: 600 2.75rem / 1 var(--interface-font);
+  font: 500 2.75rem / 1 var(--display-font);
   font-variant-numeric: tabular-nums;
 }
 
 .score-meter { display: block; inline-size: 100%; block-size: 6px; appearance: none; transform-origin: left center; animation: meter-fill 300ms var(--ease-out) both; }
-.score-meter::-webkit-meter-bar { background: var(--ruler); border: 0; border-radius: var(--radius-control); }
+.score-meter::-webkit-meter-bar { background: var(--tape); border: 0; border-radius: var(--radius-control); }
 .score-meter::-webkit-meter-optimum-value { background: var(--accent); border-radius: var(--radius-control); }
 .score-meter::-moz-meter-bar { background: var(--accent); }
 
@@ -493,16 +534,16 @@ input[type="file"] { display: none; }
 /* Proof figures: bold tabular numerals, quiet labels and captions. */
 .breakdown-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
 .breakdown-label { font-size: 0.8125rem; color: var(--muted); }
-.breakdown-figure { font: 600 1.875rem / 1 var(--interface-font); font-variant-numeric: tabular-nums; color: var(--ink); }
+.breakdown-figure { font: 500 1.875rem / 1 var(--display-font); font-variant-numeric: tabular-nums; color: var(--ink); }
 .breakdown-weight { grid-column: 1; font-size: 0.75rem; color: var(--muted); }
 .breakdown-meter { grid-column: 1 / -1; margin-block-start: 8px; }
 
 /* ATS counts read the same way: a bold figure with a quiet caption. */
 .ats-label { display: block; font-size: 0.8125rem; color: var(--muted); }
-.ats-figure { display: block; margin-block-start: 4px; font: 600 1.875rem / 1.1 var(--interface-font); font-variant-numeric: tabular-nums; color: var(--ink); }
+.ats-figure { display: block; margin-block-start: 4px; font: 500 1.875rem / 1.1 var(--display-font); font-variant-numeric: tabular-nums; color: var(--ink); }
 .ats-caption { display: block; margin-block-start: 4px; font-size: 0.8125rem; color: var(--muted); }
 
-/* Skeleton while a resume is read: the shape of the review sheet, in ruler tint. */
+/* Skeleton while a resume is read: the shape of the review sheet, in tape tint. */
 .skeleton-sheet {
   display: grid;
   gap: 12px;
@@ -513,7 +554,7 @@ input[type="file"] { display: none; }
   background: var(--paper);
   animation: skeleton-in 200ms var(--ease-out) both;
 }
-.skeleton-line { block-size: 12px; border-radius: 2px; background: var(--ruler); }
+.skeleton-line { block-size: 12px; border-radius: 2px; background: var(--tape); }
 .skeleton-title { block-size: 20px; inline-size: 40%; }
 .skeleton-line:nth-child(3) { inline-size: 85%; }
 .skeleton-line:nth-child(4) { inline-size: 70%; }
@@ -526,11 +567,11 @@ input[type="file"] { display: none; }
 .review-changes { grid-template-columns: minmax(0, 1fr) minmax(14rem, 24%); }
 .decision-summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 
-/* Thread stitch: one red stitch mark at the top corner of each suggested change
-   and each proof sheet. Entries fade in one at a time through Framer Motion variants in page.tsx.
-   An accepted change fills its stitch over 150ms. Each change also
-   carries a red stitch column down its left edge, so the list reads as
-   a stack of proofs waiting for a mark. */
+/* Pin mark: one tailor's pin at the top corner of each suggested change
+   and each fitted sheet. Entries fade in one at a time through Framer Motion variants in page.tsx.
+   An accepted change fills its pin head over 150ms. Each change also
+   carries a green chalk column down its left edge, so the list reads as
+   a stack of sheets waiting for a mark. */
 .change-entry { position: relative; padding-block-start: 16px; padding-inline-start: 20px; }
 .change-entry::after {
   content: "";
@@ -550,34 +591,34 @@ input[type="file"] { display: none; }
   block-size: 12px;
   border-radius: 50%;
   border: 2px solid var(--accent);
-  background: var(--paper);
+  background: var(--cloth);
   z-index: 1;
   transition: background-color 150ms var(--ease-out);
 }
 .change-entry[data-decision="accept"]::before { background: var(--accent); }
 
-/* A short red thread rule under the diff decision summary. */
-.thread-rule { display: block; inline-size: 32px; block-size: 2px; margin-block-start: 12px; background: var(--accent); }
+/* A short green chalk rule under the diff decision summary. */
+.chalk-rule { display: block; inline-size: 32px; block-size: 2px; margin-block-start: 12px; background: var(--accent); }
 
 .diff-columns {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: clip;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sheet);
-  background: var(--paper);
+  background: var(--cloth);
   color: var(--ink);
   transition: opacity 200ms var(--ease-out);
 }
 
 .diff-columns > div { min-inline-size: 0; padding: 16px; }
 /* One segmented trio per change: Accept, Reject, Edit joined in a
-   single control. The pressed choice fills thread red. */
+   single control. The pressed choice fills tailor green. */
 .decision-trio { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--hairline); border-radius: var(--radius-control); overflow: clip; }
 .decision-trio .secondary-button { border: 0; border-radius: 0; min-block-size: 40px; }
 .decision-trio .secondary-button + .secondary-button { border-inline-start: 1px solid var(--hairline); }
-.decision-trio .secondary-button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); box-shadow: none; }
+.decision-trio .secondary-button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--cloth); box-shadow: none; }
 
-.diff-columns > div:last-child { background: var(--ruler); border-inline-start: 2px solid var(--accent); }
+.diff-columns > div:last-child { background: var(--tape); border-inline-start: 2px solid var(--accent); }
 .change-entry[data-decision="reject"] .diff-columns { opacity: 0.62; }
 .change-entry[data-decision="reject"] .diff-columns > div:last-child p:last-child { text-decoration: line-through; }
 .posting-text { white-space: pre-wrap; max-block-size: 26rem; overflow-y: auto; }
@@ -589,7 +630,7 @@ input[type="file"] { display: none; }
   padding: 12px;
   border: 1px solid var(--accent);
   border-radius: var(--radius-control);
-  background: var(--ruler);
+  background: var(--tape);
   color: var(--ink);
   font-size: var(--type-control);
   text-align: start;
@@ -597,9 +638,9 @@ input[type="file"] { display: none; }
 .notice-error { border-color: var(--accent); background: var(--paper); color: var(--ink); }
 .notice-error svg { color: var(--accent); }
 
-/* Scroll story: one proof sheet that breathes and morphs as the reader
+/* Scroll story: one fitted sheet that breathes and morphs as the reader
    scrolls, the camera flying in as the sheet parts from the posting
-   sheet beneath it, the red thread drawing its route across both. The
+   sheet beneath it, the green chalk line drawing its route across both. The
    sheet never spins; the story never traps the reader.
    Under reduced motion the chapters stack in order and the sheet rests
    as one still frame. */
@@ -607,7 +648,7 @@ input[type="file"] { display: none; }
 .scroll-story > h2 { font-size: 1.25rem; font-weight: 600; }
 .story-hint { margin-block-start: 8px; color: var(--muted); font-size: var(--type-control); }
 
-/* The route thread: a thin red line across the top of the story that
+/* The route line: a thin green line across the top of the story that
    fills as the reader scrolls through it. */
 .story-progress {
   position: absolute;
@@ -619,13 +660,13 @@ input[type="file"] { display: none; }
   transform-origin: left center;
 }
 
-/* Apron: the story hands off to the sepia footer with no seam, a solid
+/* Apron: the story hands off to the deep green footer with no seam, a solid
    block of the footer's colour below the pinned stage. */
 .story-apron {
   margin-block-start: 64px;
   margin-inline: calc(clamp(16px, 4vw, 48px) * -1);
   block-size: 64px;
-  background: var(--sepia);
+  background: var(--accent-deep);
 }
 .scroll-story + .site-footer { margin-block-start: 0; }
 .story-pin {
@@ -637,7 +678,7 @@ input[type="file"] { display: none; }
 }
 .story-chapters { position: relative; min-block-size: 14rem; }
 .story-chapter { position: absolute; inset-block-start: 0; inset-inline: 0; }
-.story-chapter h3 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); font-weight: 600; letter-spacing: -0.02em; }
+.story-chapter h3 { font-family: var(--display-font); font-weight: 500; font-size: clamp(1.5rem, 2.6vw, 2.25rem); letter-spacing: -0.01em; }
 .story-chapter p { margin-block-start: 12px; color: var(--muted); }
 .story-step { font-size: var(--type-control); font-weight: 600; color: var(--accent); }
 .story-canvas-wrap { position: relative; block-size: min(72vh, 40rem); }
@@ -650,7 +691,7 @@ input[type="file"] { display: none; }
   background-image: repeating-linear-gradient(to bottom, transparent 0 27px, var(--hairline) 27px 28px);
 }
 .story-chapter-static { margin-block-start: 24px; }
-.story-chapter-static h3 { font-size: 1.25rem; font-weight: 600; }
+.story-chapter-static h3 { font-family: var(--display-font); font-weight: 500; font-size: 1.25rem; }
 .story-chapter-static p { margin-block-start: 8px; color: var(--muted); }
 .story-static .story-pin { min-block-size: auto; }
 .story-static .story-chapters { min-block-size: 0; }
@@ -663,29 +704,31 @@ input[type="file"] { display: none; }
   .story-chapters { min-block-size: 12rem; }
 }
 
-/* About page: the same shop, quiet. A plain list of the six steps with
-   the red step numbers from the ruler. */
-.about-page h1 { font-size: var(--type-stage); font-weight: 600; letter-spacing: -0.02em; }
+/* About page: the same table, quiet. A plain list of the six steps with
+   the green step numbers from the tape. */
+.about-page h1 { font-family: var(--display-font); font-weight: 500; font-size: var(--type-stage); letter-spacing: -0.01em; }
 .about-page h2 { font-size: 1.25rem; font-weight: 600; }
-.about-page .thread-divider { margin-block-start: 32px; }
+.about-page .tape-divider { margin-block-start: 32px; }
+.about-photo { margin-block-start: 32px; border: 1px solid var(--hairline); border-radius: var(--radius-sheet); overflow: clip; background: var(--tape); }
+.about-photo img { display: block; inline-size: 100%; block-size: auto; }
 .about-steps { display: grid; gap: 24px; margin-block-start: 24px; list-style: none; }
 .about-steps li { display: flex; gap: 12px; align-items: flex-start; padding-block-start: 16px; border-block-start: 1px solid var(--hairline); }
-.about-steps .step-number { font: 600 1.875rem / 1.1 var(--display-font); min-inline-size: 2rem; }
+.about-steps .step-number { font: 500 1.875rem / 1.1 var(--display-font); min-inline-size: 2rem; }
 .about-steps h3 { font-size: 1rem; font-weight: 600; }
 .about-steps p { margin-block-start: 4px; color: var(--muted); }
 
-/* Sepia editorial footer, landing chrome only: sepia paper, ink text,
-   hairline rules, no new accent. It bleeds to the workspace edges. */
+/* Deep green editorial footer, landing chrome only: deep green ground,
+   linen text, hairline rules, no new accent. It bleeds to the workspace edges. */
 .site-footer {
   margin-block-start: 64px;
   margin-inline: calc(clamp(16px, 4vw, 48px) * -1);
   padding: 32px clamp(16px, 4vw, 48px);
   border-block-start: 1px solid var(--hairline);
-  background: var(--sepia);
-  color: var(--muted);
+  background: var(--accent-deep);
+  color: #d8d0bc;
 }
 .site-footer p + p { margin-block-start: 8px; }
-.site-footer strong { color: var(--ink); font-weight: 600; }
+.site-footer strong { color: var(--cloth); font-weight: 600; }
 
 summary { align-content: center; min-block-size: var(--target); }
 
@@ -715,9 +758,9 @@ summary { align-content: center; min-block-size: var(--target); }
      Motion animations follow the same setting through MotionConfig. */
   .stage > main { animation: stage-fade 150ms var(--ease-out) both; }
   .score-meter, .skeleton-sheet { animation: none; }
-  .hero-word > span, .counter-frame { animation: none; }
-  .thread-divider::before { animation: none; }
-  .arch-thread { animation: none; stroke-dashoffset: 0; }
+  .hero-word > span, .fitting-frame { animation: none; }
+  .tape-divider::before { animation: none; }
+  .tape-thread { animation: none; stroke-dashoffset: 0; }
   .change-entry::before, .proof-sheet::before { transition: none; }
   .progress-thread, .story-progress { transition: none; }
   .primary-button, .secondary-button, .dropzone, .field, .diff-columns { transition: none; }

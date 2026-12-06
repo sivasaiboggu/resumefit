@@ -1,10 +1,10 @@
-// Proof sheet scroll story: one persistent Three.js proof sheet that
+// Fitted sheet scroll story: one persistent Three.js fitted sheet that
 // breathes slowly and morphs as the reader scrolls, with the chapter
 // text moving in sync through GSAP ScrollTrigger.
 //
 // The scroll moment, in one sentence: scrolling flies the camera down
-// the counter as the proof sheet parts from the posting sheet beneath
-// it and the red thread draws its route across both.
+// the cutting table as the fitted sheet parts from the posting sheet
+// beneath it and the green chalk line draws its route across both.
 //
 // Calm by design: the sheet never spins, the story never traps the
 // reader, and under reduced motion the whole thing rests as one still
@@ -25,7 +25,7 @@ const CHAPTERS = [
   },
   {
     title: "Every line held against the posting",
-    body: "The posting is read next. Each line of your resume is held against what the job asks for, and the thread marks where they meet.",
+    body: "The posting is read next. Each line of your resume is held against what the job asks for, and the chalk marks where they meet.",
   },
   {
     title: "You choose each change",
@@ -36,20 +36,20 @@ const CHAPTERS = [
 const SHEET_W = 2.2;
 const SHEET_H = 2.9;
 
-// A proof sheet face: paper, a name bar, a red mark, ruled lines.
+// A fitted sheet face: cloth, a name bar, a green chalk mark, ruled lines.
 function makeSheetTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 672;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Could not draw the proof sheet.");
-  ctx.fillStyle = "#fffdf6";
+  if (!ctx) throw new Error("Could not draw the fitted sheet.");
+  ctx.fillStyle = "#fbf8ee";
   ctx.fillRect(0, 0, 512, 672);
-  ctx.fillStyle = "#211e1a";
+  ctx.fillStyle = "#23201a";
   ctx.fillRect(56, 60, 220, 16);
-  ctx.fillStyle = "#9b2c2c";
+  ctx.fillStyle = "#1f4d3a";
   ctx.fillRect(56, 88, 34, 6);
-  ctx.fillStyle = "rgba(33, 30, 26, 0.45)";
+  ctx.fillStyle = "rgba(35, 32, 26, 0.45)";
   for (let y = 140, i = 0; y < 620; y += 26, i++) {
     ctx.fillRect(56, y, 400 - (i % 4 === 3 ? 90 : 0), 4);
   }
@@ -59,7 +59,7 @@ function makeSheetTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-// A posting sheet face: ruler tint, a heading bar, ruled lines, a red
+// A posting sheet face: tape tint, a heading bar, ruled lines, a green
 // mark where the posting asks for something the resume must answer.
 function makePostingTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -67,13 +67,13 @@ function makePostingTexture(): THREE.CanvasTexture {
   canvas.height = 672;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not draw the posting sheet.");
-  ctx.fillStyle = "#f1ead9";
+  ctx.fillStyle = "#efe7ce";
   ctx.fillRect(0, 0, 512, 672);
-  ctx.fillStyle = "#211e1a";
+  ctx.fillStyle = "#23201a";
   ctx.fillRect(56, 60, 180, 16);
-  ctx.fillStyle = "#9b2c2c";
+  ctx.fillStyle = "#1f4d3a";
   ctx.fillRect(56, 88, 60, 6);
-  ctx.fillStyle = "rgba(33, 30, 26, 0.4)";
+  ctx.fillStyle = "rgba(35, 32, 26, 0.4)";
   for (let y = 140, i = 0; y < 620; y += 26, i++) {
     ctx.fillRect(56, y, 400 - (i % 5 === 4 ? 120 : 0), 4);
   }
@@ -143,15 +143,15 @@ export default function ProofSheetScroll() {
     const texture = makeSheetTexture();
     const geometry = new THREE.PlaneGeometry(SHEET_W, SHEET_H, 24, 32);
     const basePositions = (geometry.attributes.position as THREE.BufferAttribute).array.slice();
-    // Unlit: proof paper is flat, and the sheet's true paper color must
+    // Unlit: fitted cloth is flat, and the sheet's true cloth color must
     // reach the screen without shading. The curl still reads through
     // the shape itself.
     const material = new THREE.MeshBasicMaterial({ map: texture });
     const sheet = new THREE.Mesh(geometry, material);
     group.add(sheet);
 
-    // The posting sheet beneath: ruler tint, slid out from behind the
-    // proof sheet as the story parts in chapter 1.
+    // The posting sheet beneath: tape tint, slid out from behind the
+    // fitted sheet as the story parts in chapter 1.
     const postingTexture = makePostingTexture();
     const postingGeometry = new THREE.PlaneGeometry(SHEET_W, SHEET_H, 1, 1);
     const postingMaterial = new THREE.MeshBasicMaterial({ map: postingTexture });
@@ -159,7 +159,7 @@ export default function ProofSheetScroll() {
     posting.position.set(0, 0, -0.12);
     group.add(posting);
 
-    // The red thread across the sheet front.
+    // The green chalk line across the sheet front.
     const threadCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-1.05, 0.55, 0),
       new THREE.Vector3(-0.55, 0.28, 0),
@@ -168,14 +168,14 @@ export default function ProofSheetScroll() {
       new THREE.Vector3(1.05, 0.42, 0),
     ]);
     const threadGeometry = new THREE.TubeGeometry(threadCurve, 64, 0.018, 8, false);
-    const threadMaterial = new THREE.MeshBasicMaterial({ color: 0x9b2c2c });
+    const threadMaterial = new THREE.MeshBasicMaterial({ color: 0x1f4d3a });
     const thread = new THREE.Mesh(threadGeometry, threadMaterial);
     thread.visible = false;
     group.add(thread);
     const threadIndexCount = threadGeometry.index ? threadGeometry.index.count : 0;
 
-    // Stitch marks at the sheet's top corner.
-    const stitchMaterial = new THREE.MeshBasicMaterial({ color: 0x9b2c2c, transparent: true, opacity: 0 });
+    // Pin marks at the sheet's top corner.
+    const stitchMaterial = new THREE.MeshBasicMaterial({ color: 0x1f4d3a, transparent: true, opacity: 0 });
     const stitches = new THREE.Group();
     for (const [x, y] of [[0.82, 1.18], [0.95, 1.05], [0.7, 1.28]] as const) {
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.035, 0.062, 24), stitchMaterial);
@@ -195,12 +195,12 @@ export default function ProofSheetScroll() {
       pos.needsUpdate = true;
       group.rotation.y = -0.08 + tilt * 0.5;
       group.rotation.x = tilt * 0.12;
-      // The camera flies in as the thread draws and eases back as the
+      // The camera flies in as the chalk line draws and eases back as the
       // sheet settles, so the sheet grows and then rests.
       camera.position.z = 7.4 - cameraDolly * 1.6;
       camera.position.y = 0.1 + cameraDolly * 0.15;
       camera.updateProjectionMatrix();
-      // The posting sheet parts out from beneath the proof sheet and
+      // The posting sheet parts out from beneath the fitted sheet and
       // rests behind it, offset to one side.
       posting.position.x = under * 0.9;
       posting.position.y = -under * 0.3;
@@ -363,7 +363,7 @@ export default function ProofSheetScroll() {
       <section className="scroll-story" aria-labelledby="story-title">
         <h2 id="story-title">How a resume becomes a fit</h2>
         <p className="story-hint">Scroll down to watch the sheet change.</p>
-        <div className="story-poster" role="img" aria-label="A fresh proof sheet with a red thread across it" />
+        <div className="story-poster" role="img" aria-label="A fresh fitted sheet with a green chalk line across it" />
         {CHAPTERS.map((c, i) => (
           <article key={c.title} className="story-chapter-static">
             <p className="story-step">Step {i + 1} of 3</p>

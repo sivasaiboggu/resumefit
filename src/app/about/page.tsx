@@ -1,6 +1,7 @@
-// About ResumeFit, built from the resumefit-brand skill: proof paper,
-// ink, one red thread, Source Serif, plain human words, no invented
+// About ResumeFit, built from the resumefit-brand skill: linen, ink,
+// one tailor green line, Boska and Satoshi, plain human words, no invented
 // numbers, nothing the product does not do.
+import Image from "next/image";
 import Link from "next/link";
 
 const STEPS = [
@@ -28,7 +29,10 @@ export default function About() {
           the two, suggests wording that uses only facts already in your resume,
           and hands you a clean file to download.
         </p>
-        <span className="thread-divider" aria-hidden="true" />
+        <span className="tape-divider" aria-hidden="true" />
+        <figure className="about-photo">
+          <Image src="/tailor.jpg" alt="A tailor measuring a mannequin with a tape in a fashion studio" width={1125} height={750} />
+        </figure>
         <section className="mt-6" aria-labelledby="how-title">
           <h2 id="how-title">How it works</h2>
           <ol className="about-steps">
@@ -62,6 +66,7 @@ export default function About() {
       </main>
       <footer className="site-footer">
         <p><strong>ResumeFit</strong> tailors your resume to one job posting at a time.</p>
+        <p>Photograph: Michael Burrows on Pexels.</p>
       </footer>
     </div>
   );

@@ -255,3 +255,25 @@ Unslop credit: this redesign follows unslop by Damir Sokolovsky
 ([@heydamir](https://x.com/heydamir)), CC BY 4.0, kept at
 https://github.com/heydamir/unslop. No other design skill drove this
 work; Signature Studio drove it.
+
+## Wave 11 (5 Dec 2026): the tailor's cutting table
+
+The print shop is retired. The new world is the tailor's table, because
+the product tailors a resume the way a tailor fits a suit. Linen
+#F6F1E4, cloth #FBF8EE, ink #23201A, tailor green #1F4D3A with deep
+#16382B, muted #6B6455, hairline #E3DCC8, tape #EFE7CE, brass #A97E2F
+for the tape end and pin heads only. Boska for display, Satoshi for the
+interface, both self-hosted in public/fonts. Sharp 2px corners
+everywhere. The hero is a cutting table built in code: a fitted resume
+sheet with chalk marks and pins, the posting beside it, a numbered
+measuring tape with a brass end across the table, a pin cushion, and a
+green chalk line that draws itself once on load. The six-step tape
+under the masthead replaces the ruler. The footer is a deep green band.
+The About page carries the one real photograph, a tailor measuring a
+mannequin by Michael Burrows on Pexels, credited in the footer. The
+generative hero lines and the scroll film keep their shape and take the
+new colors. Contrast computed from the tokens: accent on paper 8.5 to
+1, muted on paper 5.2 to 1, linen on accent-deep 11.4 to 1; brass on
+paper is 3.3 to 1, so brass never carries text. Method: Taste Skill
+plus Scrolltide AI Studio, per the video method, with Impeccable
+detect as the closing audit (0 findings on the changed UI files).

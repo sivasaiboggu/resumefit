@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Upload,
   ClipboardList,
-  ScanLine,
+  Scissors,
   GitCompare,
   Info,
   AlignLeft,
@@ -372,7 +372,7 @@ export default function Home() {
       <a className="skip-link" href="#stage">Skip to content</a>
       <header className="masthead">
         <div className="wordmark">
-          <span className="brand-mark"><ScanLine size={18} aria-hidden="true" /></span>
+          <span className="brand-mark"><Scissors size={18} aria-hidden="true" /></span>
           ResumeFit
         </div>
         <div className="masthead-right">
@@ -423,7 +423,7 @@ export default function Home() {
             <div className="landing-hero">
               <div className="hero-copy-band">
                 <div className="hero-canvas-wrap" aria-hidden="true">
-                  <ProofLinesCanvas seed={42} speed={0.25} lineCount={56} threadColor="red" className="hero-canvas" />
+                  <ProofLinesCanvas seed={42} speed={0.25} lineCount={56} threadColor="green" className="hero-canvas" />
                 </div>
                 <div className="landing-copy">
                   <h1 tabIndex={-1}>
@@ -439,58 +439,70 @@ export default function Home() {
                   <p>Compare your resume with a job posting before choosing edits.</p>
                 </div>
               </div>
-              <span className="thread-divider" aria-hidden="true" />
-              <figure className="counter-frame" role="img" aria-label="A print shop counter in daylight: fresh proof sheets, a red thread, a steel ruler, an ink pot and a sprig of pink cosmos">
+              <span className="tape-divider" aria-hidden="true" />
+              <figure className="fitting-frame" role="img" aria-label="A tailor's cutting table: a fitted resume sheet pinned with green chalk marks, a measuring tape across the table, and the job posting beside it">
                 <svg viewBox="0 0 1200 360" aria-hidden="true">
-                  <rect width="1200" height="360" fill="#f4ecda" />
-                  <rect x="0" y="0" width="1200" height="240" fill="#f1e7ce" />
-                  <rect x="0" y="240" width="1200" height="120" fill="#e7d9b8" />
-                  <line x1="0" y1="240" x2="1200" y2="240" stroke="#211e1a" strokeWidth="1" />
+                  <rect width="1200" height="360" fill="#efe7ce" />
+                  <rect x="0" y="0" width="1200" height="240" fill="#f6f1e4" />
+                  <rect x="0" y="240" width="1200" height="120" fill="#e7dcc0" />
+                  <line x1="0" y1="240" x2="1200" y2="240" stroke="#23201a" strokeWidth="1" />
                   <g transform="rotate(-2 220 170)">
-                    <rect x="150" y="100" width="180" height="140" fill="#fbf8f1" stroke="#d8cdb2" />
-                    <rect x="130" y="110" width="180" height="140" fill="#fffdf6" stroke="#d8cdb2" />
-                    <rect x="146" y="126" width="90" height="5" fill="#211e1a" opacity="0.8" />
-                    <rect x="146" y="138" width="24" height="3" fill="#9b2c2c" />
-                    <rect x="146" y="150" width="148" height="3" fill="#211e1a" opacity="0.45" />
-                    <rect x="146" y="162" width="148" height="3" fill="#211e1a" opacity="0.45" />
-                    <rect x="146" y="174" width="136" height="3" fill="#211e1a" opacity="0.45" />
-                    <rect x="146" y="186" width="148" height="3" fill="#211e1a" opacity="0.45" />
-                    <rect x="146" y="198" width="110" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="150" y="100" width="180" height="140" fill="#fbf8ee" stroke="#d8cdb2" />
+                    <rect x="130" y="110" width="180" height="140" fill="#f6f1e4" stroke="#d8cdb2" />
+                    <rect x="146" y="126" width="90" height="5" fill="#23201a" opacity="0.8" />
+                    <rect x="146" y="138" width="24" height="3" fill="#1f4d3a" />
+                    <rect x="146" y="150" width="148" height="3" fill="#23201a" opacity="0.45" />
+                    <rect x="146" y="162" width="148" height="3" fill="#23201a" opacity="0.45" />
+                    <rect x="146" y="174" width="136" height="3" fill="#23201a" opacity="0.45" />
+                    <rect x="146" y="186" width="148" height="3" fill="#23201a" opacity="0.45" />
+                    <rect x="146" y="198" width="110" height="3" fill="#23201a" opacity="0.45" />
+                    <path d="M146 222 l14 -8 M160 222 l-6 -10" fill="none" stroke="#1f4d3a" strokeWidth="2" strokeLinecap="round" />
+                    <circle cx="312" cy="116" r="5" fill="#1f4d3a" />
+                    <line x1="312" y1="116" x2="318" y2="128" stroke="#23201a" strokeWidth="1.5" />
+                    <circle cx="160" cy="226" r="5" fill="#1f4d3a" />
+                    <line x1="160" y1="226" x2="154" y2="238" stroke="#23201a" strokeWidth="1.5" />
                   </g>
                   <g transform="rotate(1.5 700 175)">
-                    <rect x="620" y="105" width="170" height="140" fill="#fffdf6" stroke="#d8cdb2" />
-                    <rect x="636" y="121" width="80" height="5" fill="#211e1a" opacity="0.8" />
-                    <rect x="636" y="133" width="24" height="3" fill="#9b2c2c" />
-                    <rect x="636" y="145" width="138" height="3" fill="#211e1a" opacity="0.45" />
-                    <rect x="636" y="157" width="138" height="3" fill="#211e1a" opacity="0.45" />
-                    <rect x="636" y="169" width="120" height="3" fill="#211e1a" opacity="0.45" />
-                    <rect x="636" y="181" width="138" height="3" fill="#211e1a" opacity="0.45" />
+                    <rect x="620" y="105" width="170" height="140" fill="#fbf8ee" stroke="#d8cdb2" />
+                    <rect x="636" y="121" width="80" height="5" fill="#23201a" opacity="0.8" />
+                    <rect x="636" y="133" width="24" height="3" fill="#1f4d3a" />
+                    <rect x="636" y="145" width="138" height="3" fill="#23201a" opacity="0.45" />
+                    <rect x="636" y="157" width="138" height="3" fill="#23201a" opacity="0.45" />
+                    <rect x="636" y="169" width="120" height="3" fill="#23201a" opacity="0.45" />
+                    <rect x="636" y="181" width="138" height="3" fill="#23201a" opacity="0.45" />
+                    <circle cx="772" cy="121" r="5" fill="#1f4d3a" />
+                    <line x1="772" y1="121" x2="778" y2="133" stroke="#23201a" strokeWidth="1.5" />
                   </g>
                   <g>
-                    <rect x="56" y="196" width="30" height="24" fill="#211e1a" />
-                    <rect x="64" y="188" width="14" height="8" fill="#211e1a" />
-                    <rect x="60" y="204" width="22" height="2" fill="#fbf8f1" opacity="0.55" />
+                    <rect x="56" y="196" width="30" height="24" fill="#23201a" />
+                    <rect x="64" y="188" width="14" height="8" fill="#23201a" />
+                    <rect x="60" y="204" width="22" height="2" fill="#fbf8ee" opacity="0.55" />
                   </g>
                   <g>
-                    <rect x="960" y="192" width="34" height="32" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
-                    <line x1="960" y1="200" x2="994" y2="200" stroke="#9b2c2c" strokeWidth="1.5" />
-                    <line x1="960" y1="208" x2="994" y2="208" stroke="#9b2c2c" strokeWidth="1.5" />
-                    <line x1="960" y1="216" x2="994" y2="216" stroke="#9b2c2c" strokeWidth="1.5" />
+                    <rect x="960" y="192" width="34" height="32" fill="#dcd5c2" stroke="#23201a" strokeOpacity="0.35" />
+                    <line x1="960" y1="200" x2="994" y2="200" stroke="#1f4d3a" strokeWidth="1.5" />
+                    <line x1="960" y1="208" x2="994" y2="208" stroke="#1f4d3a" strokeWidth="1.5" />
+                    <line x1="960" y1="216" x2="994" y2="216" stroke="#1f4d3a" strokeWidth="1.5" />
                   </g>
-                  <g transform="rotate(2 960 311)">
-                    <rect x="780" y="300" width="360" height="22" fill="#dcd5c2" stroke="#211e1a" strokeOpacity="0.35" />
-                    {Array.from({ length: 16 }, (_, i) => (
-                      <line key={i} x1={792 + i * 22} y1="300" x2={792 + i * 22} y2={i % 4 === 0 ? 310 : 306} stroke="#211e1a" strokeOpacity="0.5" strokeWidth="1" />
+                  <g transform="rotate(-1.5 600 315)">
+                    <rect x="120" y="300" width="960" height="30" fill="#fbf8ee" stroke="#23201a" strokeOpacity="0.35" />
+                    <rect x="1080" y="300" width="18" height="30" fill="#a97e2f" />
+                    {Array.from({ length: 33 }, (_, i) => (
+                      <line key={i} x1={132 + i * 29} y1="300" x2={132 + i * 29} y2={i % 5 === 0 ? 318 : 310} stroke="#23201a" strokeOpacity="0.55" strokeWidth="1" />
+                    ))}
+                    {[0, 10, 20, 30, 40, 50, 60].map((n, i) => (
+                      <text key={n} x={132 + i * 145} y="294" fontSize="11" fill="#6b6455" textAnchor="middle" fontFamily="Satoshi, sans-serif">{n}</text>
                     ))}
                   </g>
-                  <path className="arch-thread" pathLength={1} d="M24 306 C140 282 260 318 400 296 S640 312 780 292 S1020 306 1176 288" fill="none" stroke="#9b2c2c" strokeWidth="2.5" strokeLinecap="round" />
-                  <path d="M1150 360 C1146 300 1158 272 1148 232" fill="none" stroke="#6e675c" strokeWidth="2" />
-                  <ellipse cx="1136" cy="300" rx="10" ry="4" fill="#6e675c" opacity="0.7" transform="rotate(-30 1136 300)" />
-                  <ellipse cx="1162" cy="316" rx="8" ry="3.5" fill="#6e675c" opacity="0.7" transform="rotate(25 1162 316)" />
-                  {[0, 72, 144, 216, 288].map((angle) => (
-                    <ellipse key={angle} cx="1148" cy="206" rx="6" ry="11" fill="#d48a97" transform={`rotate(${angle} 1148 217)`} />
-                  ))}
-                  <circle cx="1148" cy="217" r="3.5" fill="#9b2c2c" />
+                  <path className="tape-thread" pathLength={1} d="M24 306 C140 282 260 318 400 296 S640 312 780 292 S1020 306 1176 288" fill="none" stroke="#1f4d3a" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M1112 330 a36 26 0 0 1 72 0 z" fill="#1f4d3a" />
+                  <rect x="1108" y="330" width="80" height="8" fill="#16382b" />
+                  <line x1="1130" y1="312" x2="1122" y2="292" stroke="#23201a" strokeWidth="1.5" />
+                  <circle cx="1121" cy="290" r="4" fill="#a97e2f" />
+                  <line x1="1150" y1="306" x2="1150" y2="284" stroke="#23201a" strokeWidth="1.5" />
+                  <circle cx="1150" cy="282" r="4" fill="#a97e2f" />
+                  <line x1="1168" y1="312" x2="1178" y2="294" stroke="#23201a" strokeWidth="1.5" />
+                  <circle cx="1179" cy="292" r="4" fill="#a97e2f" />
                 </svg>
               </figure>
             </div>
@@ -839,7 +851,7 @@ export default function Home() {
                   </p>
                 )}
               </div>
-              <span className="thread-rule" aria-hidden="true" />
+              <span className="chalk-rule" aria-hidden="true" />
               {rewrite.changes.length === 0 ? (
                 <div className="empty-sheet mt-5">
                   <p className="text-sm text-muted">
@@ -976,7 +988,7 @@ export default function Home() {
               <h1 tabIndex={-1} className="stage-title">Preview your tailored resume</h1>
               <p className="mt-3 text-muted">Review the document and see how an applicant tracking system (ATS) reads the PDF.</p>
             </div>
-            <div className="counter-band">
+            <div className="fitting-band">
               <div className="preview-sheet proof-sheet">
                 <iframe title="Resume preview" srcDoc={previewHtml} className="preview-frame" sandbox="" />
               </div>

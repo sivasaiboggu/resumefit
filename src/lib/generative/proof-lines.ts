@@ -1,17 +1,17 @@
 // Proof Lines: a seeded generative field for the ResumeFit hero.
-// Ruled ink lines drift across the sheet and one red thread weaves
+// Ruled ink lines drift across the sheet and one green chalk line weaves
 // through them. Same seed, same sheet, every time.
 //
 // No p5.js here: the app is Next.js and the canvas draws with plain
 // Canvas 2D, so the generator stays a small dependency-free module
 // that unit tests can run without a browser.
 
-export type ThreadColor = "red" | "ink" | "muted";
+export type ThreadColor = "green" | "ink" | "muted";
 
 export const THREAD_COLORS: Record<ThreadColor, string> = {
-  red: "#9b2c2c",
-  ink: "#211e1a",
-  muted: "#6e675c",
+  green: "#1f4d3a",
+  ink: "#23201a",
+  muted: "#6b6455",
 };
 
 export interface ProofLinesParams {
@@ -95,8 +95,8 @@ export function generateProofSheet(params: ProofLinesParams): ProofSheet {
     lines.push({ points, tone, phase, amp });
   }
 
-  // The thread: one sine-and-noise curve crossing the field low,
-  // left to right, the binder's thread through every signature.
+  // The chalk line: one sine-and-noise curve crossing the field low,
+  // left to right, the tailor's chalk line across every fitting.
   // It is anchored to the bottom of the sheet, 30 to 40px above the
   // bottom edge with a small weave, so no seed and no sheet height can
   // put it through the headline or the support line above it.
